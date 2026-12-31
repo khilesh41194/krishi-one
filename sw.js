@@ -1,5 +1,5 @@
-const CACHE_NAME = "krishi-one-v21";
-const ASSETS = ["./", "./index.html", "./manifest.json"];
+const CACHE_NAME = "krishi-one-v22";
+const ASSETS = ["./", "./index.html", "./manifest.json", "./crops.json"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -20,11 +20,13 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
 
+  const url = new URL(event.request.url);
   const isHTML =
     event.request.mode === "navigate" ||
     (event.request.headers.get("accept") || "").includes("text/html");
+  const isJSON = url.pathname.endsWith(".json");
 
-  if (isHTML) {
+  if (isHTML || isJSON) {
     event.respondWith(
       fetch(event.request)
         .then((res) => {
