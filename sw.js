@@ -1,4 +1,4 @@
-const CACHE_NAME = "krishi-one-v7";
+const CACHE_NAME = "krishi-one-v19";
 const ASSETS = ["./", "./index.html", "./manifest.json"];
 
 self.addEventListener("install", (event) => {
