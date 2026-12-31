@@ -91,23 +91,6 @@
 
     .container { max-width: 720px; margin: 0 auto; padding: 14px; }
 
-    .quick-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 7px;
-      margin-bottom: 12px;
-    }
-    .quick-card {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 9px 6px;
-      text-align: center;
-      cursor: pointer;
-    }
-    .quick-card strong { display: block; font-size: 0.78rem; color: var(--brand); }
-    .quick-card span { font-size: 0.68rem; color: var(--muted); }
-
     .search-box { position: relative; margin-bottom: 10px; }
     .search-input {
       width: 100%;
@@ -242,7 +225,7 @@
       background: var(--surface);
       border-top: 1px solid var(--line);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       padding-bottom: env(safe-area-inset-bottom);
       z-index: 40;
     }
@@ -250,8 +233,8 @@
       background: none;
       border: none;
       border-top: 3px solid transparent;
-      padding: 9px 4px;
-      font-size: 0.78rem;
+      padding: 10px 6px;
+      font-size: 0.84rem;
       font-weight: 600;
       color: var(--muted);
       cursor: pointer;
@@ -280,29 +263,21 @@
   <header class="topbar">
     <div class="brand-wrap">
       <div class="brand-title">Krishi-one</div>
-      <div class="brand-sub"><span class="dot-live"></span><span id="statusText">ऑफ़लाइन रेडी • v20</span></div>
+      <div class="brand-sub"><span class="dot-live"></span><span id="statusText">ऑफ़लाइन रेडी • v21</span></div>
     </div>
     <div class="header-actions">
       <button class="icon-btn" id="langBtn" type="button">EN</button>
       <button class="icon-btn" id="menuBtn" type="button" aria-label="Menu">⋮</button>
       <div class="menu-dropdown" id="menuDropdown">
-        <button class="menu-item" data-nav="crops" type="button">फ़सलें</button>
-        <button class="menu-item" data-nav="protection" type="button">क्रॉप प्रोटेक्शन</button>
-        <button class="menu-item" data-nav="mandi" type="button">मंडी भाव व हिसाब</button>
-        <button class="menu-item" data-nav="cost" type="button">लागत / मुनाफ़ा</button>
+        <button class="menu-item" data-nav="crops" type="button">फ़सल की जानकारी</button>
+        <button class="menu-item" data-nav="protection" type="button">प्रोटेक्शन</button>
+        <button class="menu-item" data-nav="mandi" type="button">मंडी भाव</button>
         <button class="menu-item" id="clearCacheBtn" type="button">कैश रीसेट व रीलोड</button>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <div class="quick-grid">
-      <div class="quick-card" data-nav="crops"><strong>फ़सलें</strong><span>बीज व चरण</span></div>
-      <div class="quick-card" data-nav="protection"><strong>प्रोटेक्शन</strong><span>कीट व रोग</span></div>
-      <div class="quick-card" data-nav="mandi"><strong>मंडी भाव</strong><span>बोर्ड व नेट</span></div>
-      <div class="quick-card" data-nav="cost"><strong>लागत</strong><span>एकड़ हिसाब</span></div>
-    </div>
-
     <section id="tab-crops">
       <div class="search-box">
         <input class="search-input" id="searchInput" type="search" placeholder="फ़सल या किस्म खोजें (धान, गेहूँ, चना...)" />
@@ -318,7 +293,7 @@
 
     <section id="tab-protection" style="display:none;">
       <div class="panel">
-        <h2>क्रॉप प्रोटेक्शन गाइड</h2>
+        <h2>प्रोटेक्शन गाइड</h2>
         <div id="protectionList"></div>
         <div class="note">लेबल और कृषि विश्वविद्यालय/KVK सलाह के अनुसार ही दवा/स्प्रे मात्रा तय करें।</div>
       </div>
@@ -344,22 +319,6 @@
         </div>
       </div>
     </section>
-
-    <section id="tab-cost" style="display:none;">
-      <div class="panel">
-        <h2>लागत / मुनाफ़ा कैलकुलेटर</h2>
-        <div class="grid-2">
-          <div class="field"><label>बीज + बुवाई (₹)</label><input id="cSeed" type="number" value="3500" min="0" /></div>
-          <div class="field"><label>खाद + स्प्रे (₹)</label><input id="cFert" type="number" value="6500" min="0" /></div>
-          <div class="field"><label>सिंचाई + कटाई (₹)</label><input id="cIrr" type="number" value="7000" min="0" /></div>
-          <div class="field"><label>अनुमानित आमदनी (₹)</label><input id="cIncome" type="number" value="42000" min="0" /></div>
-        </div>
-        <div class="result-box" id="costResult"></div>
-        <div class="btn-row">
-          <button class="btn-primary" id="shareCostBtn" type="button">सारांश कॉपी करें</button>
-        </div>
-      </div>
-    </section>
   </main>
 
   <div class="drawer-backdrop" id="drawerBackdrop">
@@ -376,7 +335,6 @@
     <button class="nav-btn active" data-nav="crops" type="button">फ़सलें</button>
     <button class="nav-btn" data-nav="protection" type="button">प्रोटेक्शन</button>
     <button class="nav-btn" data-nav="mandi" type="button">मंडी भाव</button>
-    <button class="nav-btn" data-nav="cost" type="button">लागत</button>
   </nav>
 
   <div class="toast" id="toast"></div>
@@ -458,7 +416,7 @@
     }
 
     function setNav(tab) {
-      ["crops", "protection", "mandi", "cost"].forEach((k) => {
+      ["crops", "protection", "mandi"].forEach((k) => {
         $("tab-" + k).style.display = k === tab ? "block" : "none";
       });
       document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.nav === tab));
@@ -540,18 +498,6 @@
       return txt;
     }
 
-    function calcCost() {
-      const seed = Math.max(0, Number($("cSeed").value) || 0);
-      const fert = Math.max(0, Number($("cFert").value) || 0);
-      const irr = Math.max(0, Number($("cIrr").value) || 0);
-      const income = Math.max(0, Number($("cIncome").value) || 0);
-      const total = seed + fert + irr;
-      const diff = income - total;
-      const txt = `कुल लागत: ₹${total.toLocaleString("en-IN")} | ${diff >= 0 ? "मुनाफ़ा" : "घाटा"}: ₹${Math.abs(diff).toLocaleString("en-IN")}`;
-      $("costResult").textContent = txt;
-      return txt;
-    }
-
     async function copyText(text) {
       try { await navigator.clipboard.writeText(text); showToast("कॉपी हो गया"); }
       catch (_) { showToast(text); }
@@ -560,7 +506,7 @@
     $("langBtn").addEventListener("click", () => {
       lang = lang === "hi" ? "en" : "hi";
       $("langBtn").textContent = lang === "hi" ? "EN" : "हिं";
-      $("statusText").textContent = lang === "hi" ? "ऑफ़लाइन रेडी • v20" : "Offline Ready • v20";
+      $("statusText").textContent = lang === "hi" ? "ऑफ़लाइन रेडी • v21" : "Offline Ready • v21";
     });
     $("menuBtn").addEventListener("click", (e) => { e.stopPropagation(); $("menuDropdown").classList.toggle("open"); });
     document.addEventListener("click", () => $("menuDropdown").classList.remove("open"));
@@ -576,9 +522,7 @@
     $("searchInput").addEventListener("input", renderCrops);
     $("clearSearch").addEventListener("click", () => { $("searchInput").value = ""; renderCrops(); });
     ["mRate", "mQty", "mFreight", "mDed"].forEach((id) => $(id).addEventListener("input", calcMandi));
-    ["cSeed", "cFert", "cIrr", "cIncome"].forEach((id) => $(id).addEventListener("input", calcCost));
     $("shareMandiBtn").addEventListener("click", () => copyText("Krishi-one | " + calcMandi()));
-    $("shareCostBtn").addEventListener("click", () => copyText("Krishi-one | " + calcCost()));
     $("clearCacheBtn").addEventListener("click", async () => {
       if ("caches" in window) {
         const keys = await caches.keys();
@@ -601,7 +545,6 @@
     renderProtection();
     renderMandiBoard();
     calcMandi();
-    calcCost();
   </script>
 </body>
 </html>
