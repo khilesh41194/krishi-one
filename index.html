@@ -27,7 +27,7 @@
       font-family: system-ui, -apple-system, "Noto Sans Devanagari", "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--ink);
-      padding-bottom: calc(74px + env(safe-area-inset-bottom));
+      padding-bottom: calc(78px + env(safe-area-inset-bottom));
     }
 
     .topbar {
@@ -44,32 +44,28 @@
     }
 
     .brand-wrap { display: flex; flex-direction: column; gap: 2px; }
-    .brand-title { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.2px; }
-    .brand-sub { font-size: 0.72rem; opacity: 0.88; display: flex; align-items: center; gap: 6px; }
+    .brand-title { font-size: 1.15rem; font-weight: 700; }
+    .brand-sub { font-size: 0.72rem; opacity: 0.9; display: flex; align-items: center; gap: 6px; }
     .dot-live { width: 7px; height: 7px; border-radius: 50%; background: #86efac; display: inline-block; }
 
     .header-actions { display: flex; align-items: center; gap: 8px; position: relative; }
-
     .icon-btn {
-      background: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.15);
       color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.24);
       border-radius: 10px;
       height: 36px;
       padding: 0 10px;
       font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
     }
 
     .menu-dropdown {
       position: absolute;
       top: 44px;
       right: 0;
-      width: 225px;
+      width: 230px;
       background: var(--surface);
       color: var(--ink);
       border: 1px solid var(--line);
@@ -92,31 +88,27 @@
       cursor: pointer;
     }
     .menu-item:last-child { border-bottom: none; }
-    .menu-item:active { background: var(--surface-alt); }
 
     .container { max-width: 720px; margin: 0 auto; padding: 14px; }
 
     .quick-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
       margin-bottom: 12px;
     }
     .quick-card {
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: 12px;
-      padding: 10px 8px;
+      padding: 9px 6px;
       text-align: center;
       cursor: pointer;
     }
-    .quick-card strong { display: block; font-size: 0.86rem; color: var(--brand); }
-    .quick-card span { font-size: 0.72rem; color: var(--muted); }
+    .quick-card strong { display: block; font-size: 0.78rem; color: var(--brand); }
+    .quick-card span { font-size: 0.68rem; color: var(--muted); }
 
-    .search-box {
-      position: relative;
-      margin-bottom: 10px;
-    }
+    .search-box { position: relative; margin-bottom: 10px; }
     .search-input {
       width: 100%;
       padding: 11px 38px 11px 14px;
@@ -124,10 +116,8 @@
       border: 1px solid var(--line);
       background: var(--surface);
       font-size: 0.95rem;
-      color: var(--ink);
       outline: none;
     }
-    .search-input:focus { border-color: var(--brand-2); }
     .clear-btn {
       position: absolute;
       right: 8px;
@@ -159,32 +149,23 @@
       border-radius: 999px;
       border: 1px solid var(--line);
       background: var(--surface);
-      color: var(--ink);
       font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
     }
-    .chip.active {
-      background: var(--brand);
-      color: #fff;
-      border-color: var(--brand);
-    }
+    .chip.active { background: var(--brand); color: #fff; border-color: var(--brand); }
 
-    .crop-card {
+    .card {
       background: var(--surface);
       border: 1px solid var(--line);
       border-left: 4px solid var(--brand-2);
       border-radius: var(--radius);
       padding: 13px 14px;
       margin-bottom: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
       cursor: pointer;
     }
-    .crop-card:active { background: var(--surface-alt); }
-    .crop-meta { display: flex; gap: 6px; margin-bottom: 4px; flex-wrap: wrap; }
+    .card-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .badges { display: flex; gap: 6px; margin-bottom: 5px; flex-wrap: wrap; }
     .badge {
       font-size: 0.72rem;
       font-weight: 600;
@@ -193,9 +174,8 @@
       background: var(--accent-soft);
       color: var(--brand);
     }
-    .crop-name { font-size: 1.03rem; font-weight: 700; margin: 0 0 3px; }
-    .crop-summary { font-size: 0.84rem; color: var(--muted); margin: 0; }
-    .chev { font-size: 1.3rem; color: var(--muted); }
+    .card h3 { margin: 0 0 3px; font-size: 1rem; }
+    .card p { margin: 0; font-size: 0.84rem; color: var(--muted); }
 
     .panel {
       background: var(--surface);
@@ -204,7 +184,7 @@
       padding: 14px;
       margin-bottom: 12px;
     }
-    .panel h2 { margin: 0 0 10px; font-size: 1.05rem; color: var(--brand); }
+    .panel h2 { margin: 0 0 10px; font-size: 1.04rem; color: var(--brand); }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .field label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
     .field input {
@@ -234,12 +214,7 @@
     }
     .btn-primary { background: var(--brand); color: #fff; border: none; }
     .btn-ghost { background: var(--surface-alt); color: var(--brand); border: 1px solid var(--line); }
-
-    .note {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 8px;
-    }
+    .note { font-size: 0.78rem; color: var(--muted); margin-top: 8px; }
 
     .drawer-backdrop {
       position: fixed;
@@ -267,7 +242,7 @@
       background: var(--surface);
       border-top: 1px solid var(--line);
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       padding-bottom: env(safe-area-inset-bottom);
       z-index: 40;
     }
@@ -275,8 +250,8 @@
       background: none;
       border: none;
       border-top: 3px solid transparent;
-      padding: 9px 6px;
-      font-size: 0.84rem;
+      padding: 9px 4px;
+      font-size: 0.78rem;
       font-weight: 600;
       color: var(--muted);
       cursor: pointer;
@@ -285,7 +260,7 @@
 
     .toast {
       position: fixed;
-      bottom: 84px;
+      bottom: 86px;
       left: 50%;
       transform: translateX(-50%);
       background: #112218;
@@ -305,68 +280,79 @@
   <header class="topbar">
     <div class="brand-wrap">
       <div class="brand-title">Krishi-one</div>
-      <div class="brand-sub"><span class="dot-live"></span><span id="statusText">ऑफ़लाइन रेडी</span></div>
+      <div class="brand-sub"><span class="dot-live"></span><span id="statusText">ऑफ़लाइन रेडी • v20</span></div>
     </div>
     <div class="header-actions">
       <button class="icon-btn" id="langBtn" type="button">EN</button>
       <button class="icon-btn" id="menuBtn" type="button" aria-label="Menu">⋮</button>
       <div class="menu-dropdown" id="menuDropdown">
-        <button class="menu-item" data-nav="crops" type="button">फ़सल गाइड (A–Z)</button>
-        <button class="menu-item" data-nav="mandi" type="button">मंडी नेट कैलकुलेटर</button>
+        <button class="menu-item" data-nav="crops" type="button">फ़सलें</button>
+        <button class="menu-item" data-nav="protection" type="button">क्रॉप प्रोटेक्शन</button>
+        <button class="menu-item" data-nav="mandi" type="button">मंडी भाव व हिसाब</button>
         <button class="menu-item" data-nav="cost" type="button">लागत / मुनाफ़ा</button>
-        <button class="menu-item" id="shareAppBtn" type="button">लिंक शेयर करें</button>
-        <button class="menu-item" id="clearCacheBtn" type="button">ऑफ़लाइन कैश रीसेट</button>
+        <button class="menu-item" id="clearCacheBtn" type="button">कैश रीसेट व रीलोड</button>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <section id="tab-crops">
-      <div class="quick-grid">
-        <div class="quick-card" data-nav="crops"><strong>फ़सल गाइड</strong><span id="qCrops">बीज व चरण</span></div>
-        <div class="quick-card" data-nav="mandi"><strong>मंडी हिसाब</strong><span id="qMandi">शुद्ध भाव</span></div>
-        <div class="quick-card" data-nav="cost"><strong>लागत/मुनाफ़ा</strong><span id="qCost">एकड़ हिसाब</span></div>
-      </div>
+    <div class="quick-grid">
+      <div class="quick-card" data-nav="crops"><strong>फ़सलें</strong><span>बीज व चरण</span></div>
+      <div class="quick-card" data-nav="protection"><strong>प्रोटेक्शन</strong><span>कीट व रोग</span></div>
+      <div class="quick-card" data-nav="mandi"><strong>मंडी भाव</strong><span>बोर्ड व नेट</span></div>
+      <div class="quick-card" data-nav="cost"><strong>लागत</strong><span>एकड़ हिसाब</span></div>
+    </div>
 
+    <section id="tab-crops">
       <div class="search-box">
         <input class="search-input" id="searchInput" type="search" placeholder="फ़सल या किस्म खोजें (धान, गेहूँ, चना...)" />
         <button class="clear-btn" id="clearSearch" type="button">×</button>
       </div>
-
       <div class="chips" id="seasonChips">
         <button class="chip active" data-season="all" type="button">सभी</button>
         <button class="chip" data-season="Kharif" type="button">खरीफ़</button>
         <button class="chip" data-season="Rabi" type="button">रबी</button>
       </div>
-
       <div id="cropList"></div>
+    </section>
+
+    <section id="tab-protection" style="display:none;">
+      <div class="panel">
+        <h2>क्रॉप प्रोटेक्शन गाइड</h2>
+        <div id="protectionList"></div>
+        <div class="note">लेबल और कृषि विश्वविद्यालय/KVK सलाह के अनुसार ही दवा/स्प्रे मात्रा तय करें।</div>
+      </div>
     </section>
 
     <section id="tab-mandi" style="display:none;">
       <div class="panel">
-        <h2 id="mandiTitle">मंडी नेट भाव कैलकुलेटर</h2>
+        <h2>मंडी भाव (संदर्भ बोर्ड)</h2>
+        <div id="mandiBoard"></div>
+        <div class="note">लाइव फ़ीड जुड़ा नहीं है — ये ऑफ़लाइन संदर्भ कार्ड हैं; सौदे से पहले APMC/eNAM/खरीद केंद्र भाव जांचें।</div>
+      </div>
+      <div class="panel">
+        <h2>मंडी नेट भाव कैलकुलेटर</h2>
         <div class="grid-2">
-          <div class="field"><label id="lblRate">मंडी भाव (₹/क्विंटल)</label><input id="mRate" type="number" value="2300" min="0" /></div>
-          <div class="field"><label id="lblQty">मात्रा (क्विंटल)</label><input id="mQty" type="number" value="10" min="0" step="0.1" /></div>
-          <div class="field"><label id="lblFreight">भाड़ा + हमाली (₹)</label><input id="mFreight" type="number" value="1200" min="0" /></div>
-          <div class="field"><label id="lblDed">नमी/छनाई कटौती (₹)</label><input id="mDed" type="number" value="0" min="0" /></div>
+          <div class="field"><label>मंडी भाव (₹/क्विंटल)</label><input id="mRate" type="number" value="2300" min="0" /></div>
+          <div class="field"><label>मात्रा (क्विंटल)</label><input id="mQty" type="number" value="10" min="0" step="0.1" /></div>
+          <div class="field"><label>भाड़ा + हमाली (₹)</label><input id="mFreight" type="number" value="1200" min="0" /></div>
+          <div class="field"><label>नमी/छनाई कटौती (₹)</label><input id="mDed" type="number" value="0" min="0" /></div>
         </div>
         <div class="result-box" id="mandiResult"></div>
         <div class="btn-row">
-          <button class="btn-primary" id="shareMandiBtn" type="button">WhatsApp / कॉपी</button>
+          <button class="btn-primary" id="shareMandiBtn" type="button">हिसाब कॉपी करें</button>
         </div>
-        <div class="note" id="mandiNote">अनुमानित गणना: असली सौदे से पहले APMC / eNAM / खरीद केंद्र के नियम जांचें।</div>
       </div>
     </section>
 
     <section id="tab-cost" style="display:none;">
       <div class="panel">
-        <h2 id="costTitle">लागत / मुनाफ़ा कैलकुलेटर</h2>
+        <h2>लागत / मुनाफ़ा कैलकुलेटर</h2>
         <div class="grid-2">
-          <div class="field"><label id="lblSeed">बीज + बुवाई (₹)</label><input id="cSeed" type="number" value="3500" min="0" /></div>
-          <div class="field"><label id="lblFert">खाद + स्प्रे (₹)</label><input id="cFert" type="number" value="6500" min="0" /></div>
-          <div class="field"><label id="lblIrr">सिंचाई + कटाई (₹)</label><input id="cIrr" type="number" value="7000" min="0" /></div>
-          <div class="field"><label id="lblIncome">अनुमानित आमदनी (₹)</label><input id="cIncome" type="number" value="42000" min="0" /></div>
+          <div class="field"><label>बीज + बुवाई (₹)</label><input id="cSeed" type="number" value="3500" min="0" /></div>
+          <div class="field"><label>खाद + स्प्रे (₹)</label><input id="cFert" type="number" value="6500" min="0" /></div>
+          <div class="field"><label>सिंचाई + कटाई (₹)</label><input id="cIrr" type="number" value="7000" min="0" /></div>
+          <div class="field"><label>अनुमानित आमदनी (₹)</label><input id="cIncome" type="number" value="42000" min="0" /></div>
         </div>
         <div class="result-box" id="costResult"></div>
         <div class="btn-row">
@@ -388,7 +374,8 @@
 
   <nav class="bottom-nav">
     <button class="nav-btn active" data-nav="crops" type="button">फ़सलें</button>
-    <button class="nav-btn" data-nav="mandi" type="button">मंडी</button>
+    <button class="nav-btn" data-nav="protection" type="button">प्रोटेक्शन</button>
+    <button class="nav-btn" data-nav="mandi" type="button">मंडी भाव</button>
     <button class="nav-btn" data-nav="cost" type="button">लागत</button>
   </nav>
 
@@ -397,65 +384,70 @@
   <script>
     const CROPS = [
       {
-        id: "paddy",
-        season: "Kharif",
-        type_hi: "अनाज", type_en: "Cereal",
-        name_hi: "धान (Paddy)", name_en: "Paddy (Rice)",
-        summary_hi: "किस्में, सीधी बुवाई/रोपाई व नमी मानक",
-        summary_en: "Varieties, DSR/transplanting & moisture guide",
-        points_hi: [
-          "उदाहरण किस्में: MTU 1153, महामाया, CG तेजस्वी, Arize 6444 Gold (क्षेत्र अनुसार जांचें)।",
-          "बीज उपचार: बुवाई से पहले फफूंदनाशी/जैविक उपचार करें।",
-          "कटाई व भंडारण: नमी सुरक्षित स्तर पर सुखाकर बोरों में रखें।"
-        ],
-        points_en: [
-          "Reference varieties: MTU 1153, Mahamaya, CG Tejaswi, Arize 6444 Gold (verify local suitability).",
-          "Seed treatment: Treat before sowing as per university advisory.",
-          "Harvest & storage: Dry to safe moisture before bagging."
+        id: "paddy", season: "Kharif", type: "अनाज",
+        name: "धान (Paddy)", summary: "किस्में, सीधी बुवाई/रोपाई व नमी मानक",
+        points: [
+          "उदाहरण किस्में: MTU 1153, महामाया, CG तेजस्वी, Arize 6444 Gold।",
+          "बीज उपचार और संतुलित नत्रजन/पोटाश पर ध्यान दें।",
+          "कटाई के बाद सुरक्षित नमी पर सुखाकर भंडारण करें।"
         ]
       },
       {
-        id: "wheat",
-        season: "Rabi",
-        type_hi: "अनाज", type_en: "Cereal",
-        name_hi: "गेहूँ (Wheat)", name_en: "Wheat",
-        summary_hi: "क्रांतिक सिंचाई चरण व संतुलित पोषण",
-        summary_en: "Critical irrigation stages & balanced nutrition",
-        points_hi: [
-          "उदाहरण किस्में: HI 1634, HI 1650, श्रीराम 111 (सिंचाई उपलब्धता अनुसार)।",
+        id: "wheat", season: "Rabi", type: "अनाज",
+        name: "गेहूँ (Wheat)", summary: "क्रांतिक सिंचाई चरण व संतुलित पोषण",
+        points: [
+          "उदाहरण किस्में: HI 1634, HI 1650, श्रीराम 111।",
           "CRI (20–21 दिन) पर पहली सिंचाई सबसे महत्वपूर्ण।",
-          "खरपतवार नियंत्रण समय पर करें ताकि बालियों का भराव अच्छा हो।"
-        ],
-        points_en: [
-          "Reference varieties: HI 1634, HI 1650, Shriram 111 (match irrigation availability).",
-          "CRI stage (20–21 DAS) irrigation is critical.",
-          "Timely weed control protects grain filling."
+          "खरपतवार नियंत्रण समय पर करें।"
         ]
       },
       {
-        id: "chickpea",
-        season: "Rabi",
-        type_hi: "दलहन", type_en: "Pulse",
-        name_hi: "चना (Chickpea)", name_en: "Chickpea",
-        summary_hi: "उकठा बचाव, जल निकासी व फली अवस्था",
-        summary_en: "Wilt care, drainage & pod-stage management",
-        points_hi: [
-          "उदाहरण किस्म: RVG 204 (भारी मिट्टी में जल निकासी का ध्यान रखें)।",
-          "खेत में पानी भरने न दें; ट्राइकोडर्मा/बीज उपचार उपयोगी।",
-          "शाखा निकलने व फली बनते समय हल्की नमी पर ध्यान दें।"
-        ],
-        points_en: [
-          "Reference variety: RVG 204 (ensure drainage on heavy soils).",
-          "Avoid waterlogging; use recommended seed/bio treatment.",
-          "Monitor moisture during branching and pod formation."
+        id: "chickpea", season: "Rabi", type: "दलहन",
+        name: "चना (Chickpea)", summary: "उकठा बचाव, जल निकासी व फली अवस्था",
+        points: [
+          "उदाहरण किस्म: RVG 204 (भारी मिट्टी में जल निकासी रखें)।",
+          "खेत में पानी भरने न दें; बीज उपचार अपनाएँ।",
+          "शाखा व फली बनते समय हल्की नमी जांचें।"
         ]
       }
     ];
 
+    const PROTECTION = [
+      {
+        id: "wilt", tag: "रोग प्रबंधन", title: "उकठा (Fusarium Wilt) — चना/दलहन",
+        summary: "जल निकासी, प्रतिरोधी किस्म व जैविक बीज उपचार",
+        points: [
+          "खेत में जलभराव न होने दें।",
+          "बुवाई से पहले अनुशंसित ट्राइकोडर्मा/फफूंदनाशी बीज उपचार करें।",
+          "प्रभावित पौधों को खेत से बाहर निकालें।"
+        ]
+      },
+      {
+        id: "blast", tag: "कीट व रोग", title: "तना छेदक व ब्लास्ट — धान",
+        summary: "अधिक यूरिया से बचें, निगरानी व लक्षित स्प्रे",
+        points: [
+          "शुरुआती अवस्था में प्रकाश/फेरोमोन ट्रैप या खेत निरीक्षण करें।",
+          "अनावश्यक टैंक-मिक्स से बचें; लेबल अनुसार स्प्रे करें।"
+        ]
+      },
+      {
+        id: "rust", tag: "रोग प्रबंधन", title: "गेहूँ में रतुआ/झुलसा निगरानी",
+        summary: "पत्ती पर पीले/भूरे धब्बे दिखने पर तुरंत जांच",
+        points: [
+          "सुबह के समय पत्तियों की निचली सतह जांचें।",
+          "कृषि केंद्र/विश्वविद्यालय की सलाह से अनुशंसित फफूंदनाशी चुनें।"
+        ]
+      }
+    ];
+
+    const MANDI_CARDS = [
+      { market: "रायपुर / दुर्ग / राजनांदगाँव (संदर्भ)", crop: "धान (सामान्य/ग्रेड-A)", note: "MSP / खरीद केंद्र व मंडी ग्रेड अनुसार भाव बदलता है" },
+      { market: "छत्तीसगढ़ / मध्य क्षेत्र मंडी", crop: "चना (देसी / RVG 204)", note: "नमी व दाने के आकार पर बोली तय होती है" },
+      { market: "क्षेत्रीय मंडी", crop: "गेहूँ (लोक/शरबती/HI)", note: "क्लीनिंग और भाड़ा घटाकर नेट भाव देखें" }
+    ];
+
     let lang = "hi";
     let season = "all";
-    let currentNav = "crops";
-
     const $ = (id) => document.getElementById(id);
 
     function showToast(msg) {
@@ -466,55 +458,73 @@
     }
 
     function setNav(tab) {
-      currentNav = tab;
-      ["crops", "mandi", "cost"].forEach((k) => {
+      ["crops", "protection", "mandi", "cost"].forEach((k) => {
         $("tab-" + k).style.display = k === tab ? "block" : "none";
       });
-      document.querySelectorAll(".nav-btn").forEach((b) => {
-        b.classList.toggle("active", b.dataset.nav === tab);
-      });
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.nav === tab));
       $("menuDropdown").classList.remove("open");
+    }
+
+    function openDrawer(title, points) {
+      $("drawerTitle").textContent = title;
+      $("drawerList").innerHTML = points.map((p) => `<li>${p}</li>`).join("");
+      $("drawerBackdrop").classList.add("open");
     }
 
     function renderCrops() {
       const q = $("searchInput").value.trim().toLowerCase();
       $("clearSearch").classList.toggle("show", q.length > 0);
-
       const list = CROPS.filter((c) => {
         const sOk = season === "all" || c.season === season;
-        const hay = `${c.name_hi} ${c.name_en} ${c.summary_hi} ${c.summary_en} ${c.points_hi.join(" ")}`.toLowerCase();
+        const hay = `${c.name} ${c.type} ${c.summary} ${c.points.join(" ")}`.toLowerCase();
         return sOk && (!q || hay.includes(q));
       });
-
       $("cropList").innerHTML = list.length
         ? list.map((c) => `
-          <article class="crop-card" data-id="${c.id}">
-            <div>
-              <div class="crop-meta">
-                <span class="badge">${lang === "hi" ? c.type_hi : c.type_en}</span>
-                <span class="badge">${c.season}</span>
+          <article class="card" data-id="${c.id}">
+            <div class="card-row">
+              <div>
+                <div class="badges"><span class="badge">${c.type}</span><span class="badge">${c.season}</span></div>
+                <h3>${c.name}</h3>
+                <p>${c.summary}</p>
               </div>
-              <h3 class="crop-name">${lang === "hi" ? c.name_hi : c.name_en}</h3>
-              <p class="crop-summary">${lang === "hi" ? c.summary_hi : c.summary_en}</p>
+              <span>›</span>
             </div>
-            <span class="chev">›</span>
           </article>
         `).join("")
-        : `<div class="panel">${lang === "hi" ? "कोई फ़सल नहीं मिली।" : "No matching crop found."}</div>`;
-
-      document.querySelectorAll(".crop-card").forEach((card) => {
-        card.addEventListener("click", () => openDrawer(card.dataset.id));
+        : `<div class="panel">कोई फ़सल नहीं मिली।</div>`;
+      document.querySelectorAll("#cropList .card").forEach((el) => {
+        el.addEventListener("click", () => {
+          const item = CROPS.find((x) => x.id === el.dataset.id);
+          if (item) openDrawer(item.name, item.points);
+        });
       });
     }
 
-    function openDrawer(id) {
-      const c = CROPS.find((x) => x.id === id);
-      if (!c) return;
-      $("drawerTitle").textContent = lang === "hi" ? c.name_hi : c.name_en;
-      const pts = lang === "hi" ? c.points_hi : c.points_en;
-      $("drawerList").innerHTML = pts.map((p) => `<li>${p}</li>`).join("");
-      $("closeDrawer").textContent = lang === "hi" ? "बंद करें" : "Close";
-      $("drawerBackdrop").classList.add("open");
+    function renderProtection() {
+      $("protectionList").innerHTML = PROTECTION.map((p) => `
+        <article class="card" data-id="${p.id}">
+          <div class="badges"><span class="badge">${p.tag}</span></div>
+          <h3>${p.title}</h3>
+          <p>${p.summary}</p>
+        </article>
+      `).join("");
+      document.querySelectorAll("#protectionList .card").forEach((el) => {
+        el.addEventListener("click", () => {
+          const item = PROTECTION.find((x) => x.id === el.dataset.id);
+          if (item) openDrawer(item.title, item.points);
+        });
+      });
+    }
+
+    function renderMandiBoard() {
+      $("mandiBoard").innerHTML = MANDI_CARDS.map((m) => `
+        <article class="card" style="cursor:default;">
+          <div class="badges"><span class="badge">${m.market}</span></div>
+          <h3>${m.crop}</h3>
+          <p>${m.note}</p>
+        </article>
+      `).join("");
     }
 
     function calcMandi() {
@@ -522,16 +532,12 @@
       const qty = Math.max(0, Number($("mQty").value) || 0);
       const freight = Math.max(0, Number($("mFreight").value) || 0);
       const ded = Math.max(0, Number($("mDed").value) || 0);
-
       const gross = rate * qty;
       const net = gross - freight - ded;
       const eff = qty > 0 ? Math.round(net / qty) : 0;
-
-      const text = lang === "hi"
-        ? `कुल: ₹${gross.toLocaleString("en-IN")} | शुद्ध: ₹${net.toLocaleString("en-IN")} | प्रभावी भाव: ₹${eff}/क्विंटल`
-        : `Gross: ₹${gross.toLocaleString("en-IN")} | Net: ₹${net.toLocaleString("en-IN")} | Effective: ₹${eff}/qtl`;
-      $("mandiResult").textContent = text;
-      return text;
+      const txt = `कुल: ₹${gross.toLocaleString("en-IN")} | शुद्ध: ₹${net.toLocaleString("en-IN")} | प्रभावी: ₹${eff}/क्विंटल`;
+      $("mandiResult").textContent = txt;
+      return txt;
     }
 
     function calcCost() {
@@ -539,94 +545,63 @@
       const fert = Math.max(0, Number($("cFert").value) || 0);
       const irr = Math.max(0, Number($("cIrr").value) || 0);
       const income = Math.max(0, Number($("cIncome").value) || 0);
-
-      const totalCost = seed + fert + irr;
-      const profit = income - totalCost;
-      const text = lang === "hi"
-        ? `कुल लागत: ₹${totalCost.toLocaleString("en-IN")} | ${profit >= 0 ? "मुनाफ़ा" : "घाटा"}: ₹${Math.abs(profit).toLocaleString("en-IN")}`
-        : `Total Cost: ₹${totalCost.toLocaleString("en-IN")} | ${profit >= 0 ? "Profit" : "Loss"}: ₹${Math.abs(profit).toLocaleString("en-IN")}`;
-      $("costResult").textContent = text;
-      return text;
+      const total = seed + fert + irr;
+      const diff = income - total;
+      const txt = `कुल लागत: ₹${total.toLocaleString("en-IN")} | ${diff >= 0 ? "मुनाफ़ा" : "घाटा"}: ₹${Math.abs(diff).toLocaleString("en-IN")}`;
+      $("costResult").textContent = txt;
+      return txt;
     }
 
-    function applyLang() {
-      const hi = lang === "hi";
-      $("langBtn").textContent = hi ? "EN" : "हिं";
-      $("statusText").textContent = hi ? "ऑफ़लाइन रेडी" : "Offline Ready";
-      $("qCrops").textContent = hi ? "बीज व चरण" : "Seeds & stages";
-      $("qMandi").textContent = hi ? "शुद्ध भाव" : "Net rate";
-      $("qCost").textContent = hi ? "एकड़ हिसाब" : "Per-acre math";
-      $("searchInput").placeholder = hi ? "फ़सल या किस्म खोजें (धान, गेहूँ, चना...)" : "Search crop or variety...";
-      $("mandiTitle").textContent = hi ? "मंडी नेट भाव कैलकुलेटर" : "Mandi Net Rate Calculator";
-      $("costTitle").textContent = hi ? "लागत / मुनाफ़ा कैलकुलेटर" : "Cost / Profit Calculator";
-      renderCrops();
-      calcMandi();
-      calcCost();
+    async function copyText(text) {
+      try { await navigator.clipboard.writeText(text); showToast("कॉपी हो गया"); }
+      catch (_) { showToast(text); }
     }
-
-    document.querySelectorAll("[data-nav]").forEach((el) => {
-      el.addEventListener("click", () => setNav(el.dataset.nav));
-    });
-
-    $("menuBtn").addEventListener("click", (e) => {
-      e.stopPropagation();
-      $("menuDropdown").classList.toggle("open");
-    });
-    document.addEventListener("click", () => $("menuDropdown").classList.remove("open"));
 
     $("langBtn").addEventListener("click", () => {
       lang = lang === "hi" ? "en" : "hi";
-      applyLang();
+      $("langBtn").textContent = lang === "hi" ? "EN" : "हिं";
+      $("statusText").textContent = lang === "hi" ? "ऑफ़लाइन रेडी • v20" : "Offline Ready • v20";
     });
-
+    $("menuBtn").addEventListener("click", (e) => { e.stopPropagation(); $("menuDropdown").classList.toggle("open"); });
+    document.addEventListener("click", () => $("menuDropdown").classList.remove("open"));
+    document.querySelectorAll("[data-nav]").forEach((el) => el.addEventListener("click", () => setNav(el.dataset.nav)));
+    document.querySelectorAll("#seasonChips .chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("#seasonChips .chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        season = chip.dataset.season;
+        renderCrops();
+      });
+    });
     $("searchInput").addEventListener("input", renderCrops);
-    $("clearSearch").addEventListener("click", () => {
-      $("searchInput").value = "";
-      renderCrops();
-    });
-
-    $("seasonChips").addEventListener("click", (e) => {
-      const btn = e.target.closest(".chip");
-      if (!btn) return;
-      season = btn.dataset.season;
-      document.querySelectorAll("#seasonChips .chip").forEach((c) => c.classList.toggle("active", c === btn));
-      renderCrops();
-    });
-
+    $("clearSearch").addEventListener("click", () => { $("searchInput").value = ""; renderCrops(); });
     ["mRate", "mQty", "mFreight", "mDed"].forEach((id) => $(id).addEventListener("input", calcMandi));
     ["cSeed", "cFert", "cIrr", "cIncome"].forEach((id) => $(id).addEventListener("input", calcCost));
-
-    async function copyText(str) {
-      try {
-        await navigator.clipboard.writeText(str);
-        showToast(lang === "hi" ? "कॉपी हो गया" : "Copied");
-      } catch {
-        showToast(str);
-      }
-    }
-
-    $("shareMandiBtn").addEventListener("click", () => copyText(`Krishi-one — ${calcMandi()}`));
-    $("shareCostBtn").addEventListener("click", () => copyText(`Krishi-one — ${calcCost()}`));
-    $("shareAppBtn").addEventListener("click", () => copyText(location.href));
-
+    $("shareMandiBtn").addEventListener("click", () => copyText("Krishi-one | " + calcMandi()));
+    $("shareCostBtn").addEventListener("click", () => copyText("Krishi-one | " + calcCost()));
     $("clearCacheBtn").addEventListener("click", async () => {
       if ("caches" in window) {
         const keys = await caches.keys();
         await Promise.all(keys.map((k) => caches.delete(k)));
       }
-      showToast(lang === "hi" ? "कैश साफ़ हुआ, रीलोड करें" : "Cache cleared");
+      if ("serviceWorker" in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map((r) => r.unregister()));
+      }
+      location.replace(location.pathname + "?v=" + Date.now());
     });
-
     $("closeDrawer").addEventListener("click", () => $("drawerBackdrop").classList.remove("open"));
-    $("drawerBackdrop").addEventListener("click", (e) => {
-      if (e.target === $("drawerBackdrop")) $("drawerBackdrop").classList.remove("open");
-    });
+    $("drawerBackdrop").addEventListener("click", (e) => { if (e.target === $("drawerBackdrop")) $("drawerBackdrop").classList.remove("open"); });
 
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
     }
 
-    applyLang();
+    renderCrops();
+    renderProtection();
+    renderMandiBoard();
+    calcMandi();
+    calcCost();
   </script>
 </body>
 </html>
