@@ -263,7 +263,7 @@
   <header class="topbar">
     <div class="brand-wrap">
       <div class="brand-title">Krishi-one</div>
-      <div class="brand-sub"><span class="dot-live"></span><span id="statusText">ऑफ़लाइन रेडी • v22</span></div>
+      <div class="brand-sub"><span class="dot-live"></span><span id="statusText">ऑफ़लाइन रेडी • v23</span></div>
     </div>
     <div class="header-actions">
       <button class="icon-btn" id="langBtn" type="button">EN</button>
@@ -280,13 +280,14 @@
   <main class="container">
     <section id="tab-crops">
       <div class="search-box">
-        <input class="search-input" id="searchInput" type="search" placeholder="फ़सल या किस्म खोजें (धान, गेहूँ, चना...)" />
+        <input class="search-input" id="searchInput" type="search" placeholder="फ़सल या किस्म खोजें (धान, गेहूँ, चना, मूँग...)" />
         <button class="clear-btn" id="clearSearch" type="button">×</button>
       </div>
       <div class="chips" id="seasonChips">
         <button class="chip active" data-season="all" type="button">सभी</button>
         <button class="chip" data-season="Kharif" type="button">खरीफ़</button>
         <button class="chip" data-season="Rabi" type="button">रबी</button>
+        <button class="chip" data-season="Zaid" type="button">ज़ायद</button>
       </div>
       <div id="cropList"></div>
     </section>
@@ -345,7 +346,7 @@
         id: "paddy", season: "Kharif", type: "अनाज",
         name: "धान (Paddy)", summary: "किस्में, सीधी बुवाई/रोपाई व नमी मानक",
         points: [
-          "उदाहरण किस्में: MTU 1153, महामाया, CG तेजस्वी, Arize 6444 Gold।",
+          "उदाहरण किस्में: Arize 6444 Gold, MTU 1153, महामाया, CG तेजस्वी।",
           "बीज उपचार और संतुलित नत्रजन/पोटाश पर ध्यान दें।",
           "कटाई के बाद सुरक्षित नमी पर सुखाकर भंडारण करें।"
         ]
@@ -367,13 +368,21 @@
           "खेत में पानी भरने न दें; बीज उपचार अपनाएँ।",
           "शाखा व फली बनते समय हल्की नमी जांचें।"
         ]
+      },
+      {
+        id: "moong-zaid", season: "Zaid", type: "दलहन",
+        name: "ग्रीष्म मूँग (Summer Moong)", summary: "कम अवधि (60–70 दिन) की ज़ायद दलहन",
+        points: [
+          "सिंचाई उपलब्धता के अनुसार गर्मी में बुवाई।",
+          "हल्की सिंचाई और पीला मोज़ेक की निगरानी रखें।"
+        ]
       }
     ];
 
     async function loadCropsFromJSON() {
-      const CACHE_KEY = "krishi_crops_v22";
+      const CACHE_KEY = "krishi_crops_v23";
       try {
-        const res = await fetch("./crops.json?v=22", { cache: "no-store" });
+        const res = await fetch("./crops.json?v=23", { cache: "no-store" });
         if (!res.ok) throw new Error("crops.json fetch failed");
         const data = await res.json();
         if (Array.isArray(data.crops) && data.crops.length) {
@@ -531,7 +540,7 @@
     $("langBtn").addEventListener("click", () => {
       lang = lang === "hi" ? "en" : "hi";
       $("langBtn").textContent = lang === "hi" ? "EN" : "हिं";
-      $("statusText").textContent = lang === "hi" ? "ऑफ़लाइन रेडी • v22" : "Offline Ready • v22";
+      $("statusText").textContent = lang === "hi" ? "ऑफ़लाइन रेडी • v23" : "Offline Ready • v23";
     });
     $("menuBtn").addEventListener("click", (e) => { e.stopPropagation(); $("menuDropdown").classList.toggle("open"); });
     document.addEventListener("click", () => $("menuDropdown").classList.remove("open"));
