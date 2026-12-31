@@ -92,7 +92,6 @@
     .summary { font-size: 13px; color: var(--muted); margin-top: 3px; }
     .arrow { font-size: 20px; color: var(--muted); padding-left: 10px; }
 
-    /* Drawer */
     .backdrop {
       position: fixed; inset: 0; background: rgba(0,0,0,0.45);
       display: none; z-index: 40;
@@ -113,6 +112,12 @@
     .close-btn {
       border: 1px solid var(--border); background: #f4f7f5;
       border-radius: 8px; padding: 6px 12px; cursor: pointer;
+      white-space: nowrap;
+    }
+    .hint-note {
+      font-size: 12.5px; color: var(--green-dark);
+      background: #eef6f0; border-radius: 8px; padding: 7px 10px;
+      margin-bottom: 8px;
     }
     .table-wrap {
       width: 100%; overflow-x: auto; margin-top: 10px;
@@ -135,8 +140,25 @@
       width: 34%; font-weight: 700; color: var(--green-dark);
       background: #eef6f0;
     }
+    tr.clickable-row { cursor: pointer; }
+    tr.clickable-row:hover td { background: #e6f3ea !important; }
+    .row-arrow { color: var(--green-dark); font-weight: 700; margin-left: 6px; }
     .sub-line { margin-bottom: 5px; }
     .sub-line:last-child { margin-bottom: 0; }
+
+    .sub-drawer {
+      position: fixed; left: 0; right: 0; bottom: 0;
+      max-height: 92vh; overflow-y: auto;
+      background: #fff; border-radius: 18px 18px 0 0;
+      padding: 18px 14px 36px; z-index: 70; display: none;
+      box-shadow: 0 -8px 28px rgba(0,0,0,0.22);
+    }
+    .sub-drawer.open { display: block; }
+    .sub-head {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; margin-bottom: 12px;
+    }
+
     .source-box {
       background: #eef6f0; border: 1px solid #cce2d3;
       border-radius: 10px; padding: 10px 12px; font-size: 13px; margin-top: 12px;
@@ -147,7 +169,6 @@
       border-radius: 10px; padding: 10px 12px; font-size: 12px; margin-top: 10px;
     }
 
-    /* Bottom nav */
     .bottom-nav {
       position: fixed; left: 0; right: 0; bottom: 0;
       background: #fff; border-top: 1px solid var(--border);
@@ -168,7 +189,7 @@
   <header>
     <div>
       <h1>Krishi-one</h1>
-      <div class="sub" id="statusText">ऑफ़लाइन रेडी • v26</div>
+      <div class="sub" id="statusText">ऑफ़लाइन रेडी • v30</div>
     </div>
     <div class="hdr-actions">
       <button class="btn" id="langBtn" type="button">EN</button>
@@ -188,22 +209,12 @@
       <div id="cropList"></div>
     </section>
 
-    <section id="tab-protection" style="display:none;">
-      <div class="info-card">
-        <h3>सुरक्षा व लेबल नियम</h3>
-        <p>किसी भी कीटनाशक, फफूंदनाशक या खरपतवारनाशक का उपयोग करने से पहले उत्पाद लेबल और अपने राज्य कृषि विश्वविद्यालय / KVK की सिफारिश अवश्य जांचें।</p>
-      </div>
-    </section>
-
-    <section id="tab-mandi" style="display:none;">
-      <div class="info-card">
-        <h3>मंडी भाव संदर्भ</h3>
-        <p>लाइव मंडी भाव के लिए e-NAM / Agmarknet और नजदीकी मंडी (रायपुर, दुर्ग, भिलाई, राजनांदगांव आदि) के आधिकारिक रिकॉर्ड देखें।</p>
-      </div>
-    </section>
+    <section id="tab-protection" style="display:none;"></section>
+    <section id="tab-mandi" style="display:none;"></section>
   </main>
 
   <div class="backdrop" id="backdrop"></div>
+
   <aside class="drawer" id="drawer" aria-live="polite">
     <div class="drawer-top">
       <div>
@@ -215,192 +226,338 @@
     <div id="drawerBody"></div>
   </aside>
 
+  <aside class="sub-drawer" id="subDrawer" aria-live="polite">
+    <div class="sub-head">
+      <h3 id="subDrawerTitle" style="margin:0;"></h3>
+      <button class="close-btn" id="closeSubDrawerBtn" type="button">← वापस</button>
+    </div>
+    <div id="subDrawerBody"></div>
+  </aside>
+
   <nav class="bottom-nav">
-    <button class="nav-btn active" data-tab="crops">फ़सलें</button>
-    <button class="nav-btn" data-tab="protection">प्रोटेक्शन</button>
-    <button class="nav-btn" data-tab="mandi">मंडी भाव</button>
+    <button class="nav-btn active" data-tab="crops" id="navCrops">फ़सलें</button>
+    <button class="nav-btn" data-tab="protection" id="navProtection">प्रोटेक्शन</button>
+    <button class="nav-btn" data-tab="mandi" id="navMandi">मंडी भाव</button>
   </nav>
 
   <script>
-    const STATE = { crops: [], season: 'all', query: '', lang: 'hi' };
+    const STATE = { crops: [], season: 'all', query: '', lang: 'hi', activeCrop: null, version: 'v30' };
+
+    const UI_TEXT = {
+      hi: {
+        statusPrefix: 'ऑफ़लाइन रेडी', toggleBtn: 'EN', resetBtn: '⋮ कैश रीसेट',
+        searchPlaceholder: 'फ़सल या किस्म खोजें (धान, गेहूँ, चना, मूँग...)',
+        seasons: { all: 'सभी', Kharif: 'खरीफ़', Rabi: 'रबी', Zaid: 'ज़ायद' },
+        navCrops: 'फ़सलें', navProtection: 'प्रोटेक्शन', navMandi: 'मंडी भाव',
+        closeBtn: 'बंद करें', backBtn: '← वापस',
+        rowHint: 'किस्म, बीज उपचार, खाद, रोग या कीट पर क्लिक करके पूरी लिस्ट देखें।',
+        noCrop: 'कोई फ़सल नहीं मिली।', loadError: 'फ़सल डेटा लोड नहीं हो सका।',
+        colKey: 'विषय / कॉलम', colVal: 'विवरण', scopeLabel: 'दायरा', keyPoint: 'मुख्य बिंदु',
+        sourceLabel: 'स्रोत', noteLabel: 'नोट', cropBadge: 'फ़सल',
+        varCol: 'किस्म / वैरायटी', typeCol: 'प्रकार', durCol: 'अवधि (दिन)',
+        yieldCol: 'उत्पादन', regCol: 'क्षेत्र', suitCol: 'उपयुक्तता',
+        catCol: 'श्रेणी', techCol: 'टेक्निकल / दवा', doseCol: 'मात्रा / किलो',
+        acreCol: 'एकड़ / स्थिति', compatCol: 'संगतता', subKeyCol: 'उप-बिंदु', subValCol: 'विवरण',
+        protTitle: 'सुरक्षा व लेबल नियम',
+        protBody: 'किसी भी कीटनाशक, फफूंदनाशक या खरपतवारनाशक का उपयोग करने से पहले उत्पाद लेबल और अपने राज्य कृषि विश्वविद्यालय / KVK की सिफारिश अवश्य जांचें।',
+        mandiTitle: 'मंडी भाव संदर्भ',
+        mandiBody: 'लाइव मंडी भाव के लिए e-NAM / Agmarknet और नजदीकी मंडी के आधिकारिक रिकॉर्ड देखें।'
+      },
+      en: {
+        statusPrefix: 'Offline Ready', toggleBtn: 'हिं', resetBtn: '⋮ Reset Cache',
+        searchPlaceholder: 'Search crop or variety (Paddy, Wheat, Chickpea, Moong...)',
+        seasons: { all: 'All', Kharif: 'Kharif', Rabi: 'Rabi', Zaid: 'Zaid' },
+        navCrops: 'Crops', navProtection: 'Protection', navMandi: 'Mandi Rates',
+        closeBtn: 'Close', backBtn: '← Back',
+        rowHint: 'Tap Varieties, Seed Treatment, Fertilizer, Diseases, or Pests for the full list.',
+        noCrop: 'No crop found.', loadError: 'Could not load crop data.',
+        colKey: 'Topic / Column', colVal: 'Details', scopeLabel: 'Scope', keyPoint: 'Key Point',
+        sourceLabel: 'Sources', noteLabel: 'Note', cropBadge: 'Crop',
+        varCol: 'Variety', typeCol: 'Type', durCol: 'Duration (Days)',
+        yieldCol: 'Yield', regCol: 'Region', suitCol: 'Suitability',
+        catCol: 'Category', techCol: 'Technical / Product', doseCol: 'Dose / kg',
+        acreCol: 'Acre / Status', compatCol: 'Compatibility', subKeyCol: 'Sub-topic', subValCol: 'Details',
+        protTitle: 'Safety & Label Rules',
+        protBody: 'Always verify the product label and state agricultural university / KVK recommendations before applying any pesticide, fungicide, or herbicide.',
+        mandiTitle: 'Mandi Price Reference',
+        mandiBody: 'Check e-NAM / Agmarknet and official records of nearby mandis for live rates.'
+      }
+    };
 
     const LABEL_MAP = {
-      soil_and_climate: '1. मिट्टी एवं जलवायु',
-      land_preparation: '2. खेत की तैयारी, समतलीकरण एवं जल निकासी',
-      varieties_and_seed_quality: '3. किस्म चयन एवं बीज गुणवत्ता',
-      seed_treatment: '4. बीज उपचार',
-      seed_rate: '5. बीज दर',
-      sowing_time: '6. बिजाई का समय',
-      sowing_method: '7. बिजाई विधि, कतार दूरी एवं गहराई',
-      first_irrigation_and_emergence: '8. पहली सिंचाई एवं अंकुरण',
-      fertilizer_and_nutrition: '9. खाद एवं उर्वरक प्रबंधन',
-      weed_management: '10. खरपतवार नियंत्रण',
-      weeding_and_hoeing: '11. निराई एवं गुड़ाई',
-      irrigation_management: '12. सिंचाई प्रबंधन',
-      tillering_management: '13. कल्ला (Tillering) प्रबंधन',
-      diseases: '14. रोग प्रबंधन',
-      pests: '15. कीट प्रबंधन',
-      flowering_stage: '16. फूल अवस्था प्रबंधन',
-      grain_filling_stage: '17. दाना भराव प्रबंधन',
-      harvesting: '18. कटाई',
-      threshing_and_drying: '19. मड़ाई एवं सुखाई',
-      storage: '20. भंडारण',
-      yield_categories: '21. उत्पादन श्रेणियाँ'
+      hi: {
+        soil_and_climate: '1. मिट्टी एवं जलवायु',
+        land_preparation: '2. खेत की तैयारी, समतलीकरण एवं जल निकासी',
+        varieties_and_seed_quality: '3. किस्म चयन एवं बीज गुणवत्ता',
+        seed_treatment: '4. बीज उपचार',
+        seed_rate: '5. बीज दर',
+        sowing_time: '6. बिजाई का समय',
+        sowing_method: '7. बिजाई विधि, कतार दूरी एवं गहराई',
+        first_irrigation_and_emergence: '8. पहली सिंचाई एवं अंकुरण',
+        fertilizer_and_nutrition: '9. खाद एवं उर्वरक प्रबंधन',
+        weed_management: '10. खरपतवार नियंत्रण',
+        weeding_and_hoeing: '11. निराई एवं गुड़ाई',
+        irrigation_management: '12. सिंचाई प्रबंधन',
+        tillering_management: '13. कल्ला प्रबंधन',
+        diseases: '14. रोग प्रबंधन',
+        pests: '15. कीट प्रबंधन',
+        flowering_stage: '16. फूल अवस्था प्रबंधन',
+        grain_filling_stage: '17. दाना भराव प्रबंधन',
+        harvesting: '18. कटाई',
+        threshing_and_drying: '19. मड़ाई एवं सुखाई',
+        storage: '20. भंडारण',
+        yield_categories: '21. उत्पादन श्रेणियाँ'
+      },
+      en: {
+        soil_and_climate: '1. Soil & Climate',
+        land_preparation: '2. Land Preparation, Leveling & Drainage',
+        varieties_and_seed_quality: '3. Varieties & Seed Quality',
+        seed_treatment: '4. Seed Treatment',
+        seed_rate: '5. Seed Rate',
+        sowing_time: '6. Sowing Time',
+        sowing_method: '7. Sowing Method, Spacing & Depth',
+        first_irrigation_and_emergence: '8. First Irrigation & Emergence',
+        fertilizer_and_nutrition: '9. Fertilizer & Nutrition',
+        weed_management: '10. Weed Management',
+        weeding_and_hoeing: '11. Weeding & Hoeing',
+        irrigation_management: '12. Irrigation Management',
+        tillering_management: '13. Tillering Management',
+        diseases: '14. Diseases',
+        pests: '15. Pests',
+        flowering_stage: '16. Flowering Stage',
+        grain_filling_stage: '17. Grain Filling Stage',
+        harvesting: '18. Harvesting',
+        threshing_and_drying: '19. Threshing & Drying',
+        storage: '20. Storage',
+        yield_categories: '21. Yield Categories'
+      }
     };
 
     const SUB_MAP = {
-      soil: 'मिट्टी', climate: 'जलवायु', tillage: 'जुताई', leveling: 'समतलीकरण',
-      drainage_and_bed: 'जल निकासी व बीज-बेड', bio_fungicide: 'जैविक फफूंदनाशक',
-      chemical_fungicide: 'रासायनिक फफूंदनाशक', insecticide_and_compatibility: 'कीटनाशक व संगतता',
-      dry_dsr_general: 'सामान्य Dry DSR', aerobic_dry_dsr: 'Aerobic Dry DSR',
-      upland_direct_seeding: 'Upland direct seeding', note: 'नोट', equipment: 'उपकरण',
-      assam_aau: 'Assam AAU', icar_crri_upland: 'ICAR-CRRI Upland',
-      icar_nrri_aerobic_dsr: 'ICAR-NRRI Aerobic DSR', icar_crri_upland_fym: 'FYM / गोबर खाद',
-      pgr_biostimulant: 'PGR / बायोस्टिमुलेंट'
+      hi: { bio_fungicide: 'जैविक/रासायनिक नोट', notes: 'मुख्य बातें', note: 'नोट' },
+      en: { bio_fungicide: 'Bio/Chemical Note', notes: 'Key Notes', note: 'Note' }
     };
 
+    function t() { return UI_TEXT[STATE.lang] || UI_TEXT.hi; }
+    function pickField(item, key) {
+      if (STATE.lang === 'en' && item && item[key + '_en'] !== undefined) return item[key + '_en'];
+      return item ? item[key] : undefined;
+    }
     function escapeHtml(str) {
       return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
-
     function formatCellValue(val) {
+      const sub = SUB_MAP[STATE.lang] || SUB_MAP.hi;
       if (Array.isArray(val)) {
-        return val.map(v => '<div class="sub-line">• ' + escapeHtml(v) + '</div>').join('');
+        return val.map(v => '<div class="sub-line">• ' + escapeHtml(typeof v === 'object' ? Object.values(v).filter(Boolean).join(' — ') : v) + '</div>').join('');
       }
       if (val && typeof val === 'object') {
         return Object.entries(val)
-          .map(([k, v]) => {
-            const label = escapeHtml(SUB_MAP[k] || k);
-            const text = escapeHtml(Array.isArray(v) ? v.join(' | ') : v);
-            return '<div class="sub-line"><strong>' + label + ':</strong> ' + text + '</div>';
-          })
+          .filter(([k]) => k !== 'treatments' && k !== 'items')
+          .map(([k, v]) => '<div class="sub-line"><strong>' + escapeHtml(sub[k] || k) + ':</strong> ' + escapeHtml(Array.isArray(v) ? v.join(' | ') : v) + '</div>')
           .join('');
       }
       return '<div class="sub-line">' + escapeHtml(val) + '</div>';
     }
 
+    function applyStaticTranslations() {
+      const u = t();
+      document.documentElement.lang = STATE.lang;
+      document.getElementById('statusText').textContent = `${u.statusPrefix} • ${STATE.version}`;
+      document.getElementById('langBtn').textContent = u.toggleBtn;
+      document.getElementById('resetCacheBtn').textContent = u.resetBtn;
+      document.getElementById('searchInput').placeholder = u.searchPlaceholder;
+      document.querySelectorAll('#seasonChips .chip').forEach(btn => {
+        btn.textContent = u.seasons[btn.dataset.season] || btn.dataset.season;
+      });
+      document.getElementById('navCrops').textContent = u.navCrops;
+      document.getElementById('navProtection').textContent = u.navProtection;
+      document.getElementById('navMandi').textContent = u.navMandi;
+      document.getElementById('closeDrawerBtn').textContent = u.closeBtn;
+      document.getElementById('closeSubDrawerBtn').textContent = u.backBtn;
+      document.getElementById('tab-protection').innerHTML = `<div class="info-card"><h3>${u.protTitle}</h3><p>${u.protBody}</p></div>`;
+      document.getElementById('tab-mandi').innerHTML = `<div class="info-card"><h3>${u.mandiTitle}</h3><p>${u.mandiBody}</p></div>`;
+    }
+
     function renderCrops() {
+      const u = t();
       const listEl = document.getElementById('cropList');
       const q = STATE.query.trim().toLowerCase();
       const filtered = STATE.crops.filter(item => {
         const matchSeason = STATE.season === 'all' || item.season === STATE.season;
-        const hay = [item.name, item.summary, item.type, item.season, ...(item.points || [])].join(' ').toLowerCase();
+        const hay = [item.name, item.name_en, item.summary, item.summary_en, item.type, item.season].join(' ').toLowerCase();
         return matchSeason && (!q || hay.includes(q));
       });
-
       if (!filtered.length) {
-        listEl.innerHTML = '<div class="info-card">कोई फ़सल नहीं मिली।</div>';
+        listEl.innerHTML = `<div class="info-card">${u.noCrop}</div>`;
         return;
       }
-
       listEl.innerHTML = filtered.map((item, idx) => `
         <div class="card" data-idx="${idx}">
           <div>
             <div class="badges">
-              <span class="badge">${escapeHtml(item.type || 'फ़सल')}</span>
-              <span class="badge">${escapeHtml(item.season || '')}</span>
+              <span class="badge">${escapeHtml(item.type || u.cropBadge)}</span>
+              <span class="badge">${escapeHtml(u.seasons[item.season] || item.season || '')}</span>
             </div>
-            <div class="title">${escapeHtml(item.name)}</div>
-            <div class="summary">${escapeHtml(item.summary || '')}</div>
+            <div class="title">${escapeHtml(pickField(item, 'name'))}</div>
+            <div class="summary">${escapeHtml(pickField(item, 'summary') || '')}</div>
           </div>
           <div class="arrow">›</div>
         </div>
       `).join('');
-
       listEl.querySelectorAll('.card').forEach(card => {
         card.addEventListener('click', () => openDrawer(filtered[Number(card.dataset.idx)]));
       });
     }
 
+    function openSubDrawer(title, detailVal) {
+      const u = t();
+      let html = '';
+      const listRows = (detailVal && typeof detailVal === 'object')
+        ? (Array.isArray(detailVal.treatments) ? detailVal.treatments : (Array.isArray(detailVal.items) ? detailVal.items : null))
+        : null;
+
+      if (listRows && listRows.length) {
+        const isVarietyTable = listRows.some(r => r && (r.variety !== undefined || r.duration_days !== undefined || r.yield_q_ha !== undefined));
+        html += isVarietyTable ? `
+          <div class="table-wrap"><table class="detail-table">
+            <thead><tr><th>${u.varCol}</th><th>${u.typeCol}</th><th>${u.durCol}</th><th>${u.yieldCol}</th><th>${u.regCol}</th><th>${u.suitCol}</th></tr></thead>
+            <tbody>${listRows.map(r => `
+              <tr>
+                <td class="key-col">${escapeHtml(r.variety || r.name || '')}</td>
+                <td>${escapeHtml(r.type || '')}</td><td>${escapeHtml(r.duration_days || '')}</td>
+                <td>${escapeHtml(r.yield_q_ha || '')}</td><td>${escapeHtml(r.region || '')}</td>
+                <td>${escapeHtml(r.suitability || '')}</td>
+              </tr>`).join('')}</tbody>
+          </table></div>` : `
+          <div class="table-wrap"><table class="detail-table">
+            <thead><tr><th>${u.catCol}</th><th>${u.techCol}</th><th>${u.doseCol}</th><th>${u.acreCol}</th><th>${u.compatCol}</th></tr></thead>
+            <tbody>${listRows.map(r => `
+              <tr>
+                <td class="key-col">${escapeHtml(r.category || r.type || '')}</td>
+                <td>${escapeHtml(r.technical || r.name || '')}</td><td>${escapeHtml(r.dose_per_kg || r.dose || '')}</td>
+                <td>${escapeHtml(r.dose_per_acre_note || r.status || '')}</td><td>${escapeHtml(r.compatibility || '')}</td>
+              </tr>`).join('')}</tbody>
+          </table></div>`;
+      }
+
+      html += `<div class="table-wrap" style="margin-top:12px;"><table class="detail-table">
+        <thead><tr><th>${u.subKeyCol}</th><th>${u.subValCol}</th></tr></thead>
+        <tbody><tr><td class="key-col">${escapeHtml(title)}</td><td>${formatCellValue(detailVal)}</td></tr></tbody>
+      </table></div>`;
+
+      document.getElementById('subDrawerTitle').textContent = title;
+      document.getElementById('subDrawerBody').innerHTML = html;
+      document.getElementById('subDrawer').classList.add('open');
+    }
+
     function openDrawer(item) {
       if (!item) return;
+      STATE.activeCrop = item;
+      const u = t();
+      const labels = LABEL_MAP[STATE.lang] || LABEL_MAP.hi;
       document.getElementById('drawerBadges').innerHTML = `
-        <span class="badge">${escapeHtml(item.type || 'फ़सल')}</span>
-        <span class="badge">${escapeHtml(item.season || '')}</span>
+        <span class="badge">${escapeHtml(item.type || u.cropBadge)}</span>
+        <span class="badge">${escapeHtml(u.seasons[item.season] || item.season || '')}</span>
       `;
-      document.getElementById('drawerTitle').textContent = item.name || '';
+      document.getElementById('drawerTitle').textContent = pickField(item, 'name') || '';
 
       const rows = [];
-      if (item.scope_note) {
-        rows.push(['दायरा', escapeHtml(item.scope_note)]);
-      }
-      if (Array.isArray(item.points) && item.points.length) {
-        const summaryRows = item.points.map(p => {
-          const idx = p.indexOf(':');
-          if (idx > -1) {
-            return [escapeHtml(p.slice(0, idx).trim()), escapeHtml(p.slice(idx + 1).trim())];
-          }
-          return ['मुख्य बिंदु', escapeHtml(p)];
-        });
-        rows.push(...summaryRows);
-      }
-      if (item.details && typeof item.details === 'object') {
-        Object.entries(item.details).forEach(([k, v]) => {
-          rows.push([escapeHtml(LABEL_MAP[k] || k), formatCellValue(v)]);
+      const scope = pickField(item, 'scope_note');
+      if (scope) rows.push({ key: null, label: u.scopeLabel, val: escapeHtml(scope), clickable: false });
+      const details = pickField(item, 'details');
+      if (details && typeof details === 'object') {
+        Object.entries(details).forEach(([k, v]) => {
+          rows.push({ key: k, label: labels[k] || k, val: formatCellValue(v), clickable: true });
         });
       }
 
-      let html = '';
+      let html = `<div class="hint-note">${u.rowHint}</div>`;
       if (rows.length) {
-        html += `
-          <div class="table-wrap">
-            <table class="detail-table">
-              <thead>
-                <tr><th>विषय / कॉलम</th><th>विवरण</th></tr>
-              </thead>
-              <tbody>
-                ${rows.map(([k, v]) => `<tr><td class="key-col">${k}</td><td>${v}</td></tr>`).join('')}
-              </tbody>
-            </table>
-          </div>
-        `;
+        html += `<div class="table-wrap"><table class="detail-table">
+          <thead><tr><th>${u.colKey}</th><th>${u.colVal}</th></tr></thead>
+          <tbody>${rows.map(r => `
+            <tr class="${r.clickable ? 'clickable-row' : ''}" ${r.key ? `data-key="${escapeHtml(r.key)}" data-label="${escapeHtml(r.label)}"` : ''}>
+              <td class="key-col">${escapeHtml(r.label)}${r.clickable ? '<span class="row-arrow">›</span>' : ''}</td>
+              <td>${r.val}</td>
+            </tr>`).join('')}</tbody>
+        </table></div>`;
       }
 
-      if (Array.isArray(item.sources) && item.sources.length) {
-        html += `<div class="source-box"><strong>स्रोत:</strong><ul>` +
-          item.sources.map(s => '<li>' + escapeHtml(s) + '</li>').join('') +
-          `</ul></div>`;
-      } else if (item.source) {
-        html += `<div class="source-box"><strong>स्रोत:</strong> ${escapeHtml(item.source)}</div>`;
+      const sources = pickField(item, 'sources');
+      if (Array.isArray(sources) && sources.length) {
+        html += `<div class="source-box"><strong>${u.sourceLabel}:</strong><ul>${sources.map(s => '<li>' + escapeHtml(s) + '</li>').join('')}</ul></div>`;
       }
-      if (item.disclaimer) {
-        html += `<div class="disclaimer-box"><strong>नोट:</strong> ${escapeHtml(item.disclaimer)}</div>`;
-      }
+      const disclaimer = pickField(item, 'disclaimer');
+      if (disclaimer) html += `<div class="disclaimer-box"><strong>${u.noteLabel}:</strong> ${escapeHtml(disclaimer)}</div>`;
 
       document.getElementById('drawerBody').innerHTML = html;
+      document.querySelectorAll('#drawerBody tr.clickable-row').forEach(tr => {
+        tr.addEventListener('click', () => {
+          const k = tr.dataset.key;
+          if (k && details && details[k] !== undefined) openSubDrawer(tr.dataset.label, details[k]);
+        });
+      });
+
       document.getElementById('backdrop').classList.add('open');
       document.getElementById('drawer').classList.add('open');
     }
 
+    function closeSubDrawer() { document.getElementById('subDrawer').classList.remove('open'); }
     function closeDrawer() {
+      closeSubDrawer(); STATE.activeCrop = null;
       document.getElementById('backdrop').classList.remove('open');
       document.getElementById('drawer').classList.remove('open');
     }
 
-    async function loadCrops() {
+    async function loadOneJson(url) {
       try {
-        const res = await fetch('./crops.json?v=' + Date.now(), { cache: 'no-store' });
+        const res = await fetch(`${url}?v=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return [];
         const data = await res.json();
-        STATE.crops = Array.isArray(data) ? data : (data.crops || []);
-        if (data.version) {
-          document.getElementById('statusText').textContent = `ऑफ़लाइन रेडी • v${data.version}`;
-        }
+        return Array.isArray(data) ? data : (data.crops || []);
       } catch (e) {
-        document.getElementById('cropList').innerHTML = '<div class="info-card">crops.json लोड नहीं हो सका।</div>';
+        return [];
       }
+    }
+
+    async function loadCrops() {
+      const u = t();
+      let files = ['./crops.json'];
+      try {
+        const idxRes = await fetch(`./crops-index.json?v=${Date.now()}`, { cache: 'no-store' });
+        if (idxRes.ok) {
+          const idxData = await idxRes.json();
+          if (idxData.version) STATE.version = 'v' + String(idxData.version).replace(/^v/i, '');
+          if (Array.isArray(idxData.files) && idxData.files.length) files = idxData.files;
+        }
+      } catch (e) {}
+
+      const lists = await Promise.all(files.map(loadOneJson));
+      const merged = [];
+      const seen = new Set();
+      lists.flat().forEach(item => {
+        const key = item.id || item.name;
+        if (key && !seen.has(key)) { seen.add(key); merged.push(item); }
+      });
+
+      STATE.crops = merged;
+      if (!merged.length) {
+        document.getElementById('cropList').innerHTML = `<div class="info-card">${u.loadError}</div>`;
+      }
+      applyStaticTranslations();
       renderCrops();
     }
 
+    document.getElementById('closeSubDrawerBtn').addEventListener('click', closeSubDrawer);
     document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
-    document.getElementById('backdrop').addEventListener('click', closeDrawer);
-    document.getElementById('searchInput').addEventListener('input', e => {
-      STATE.query = e.target.value;
-      renderCrops();
+    document.getElementById('backdrop').addEventListener('click', () => {
+      if (document.getElementById('subDrawer').classList.contains('open')) closeSubDrawer();
+      else closeDrawer();
     });
+    document.getElementById('searchInput').addEventListener('input', e => { STATE.query = e.target.value; renderCrops(); });
     document.querySelectorAll('#seasonChips .chip').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('#seasonChips .chip').forEach(b => b.classList.remove('active'));
@@ -421,7 +578,8 @@
     });
     document.getElementById('langBtn').addEventListener('click', () => {
       STATE.lang = STATE.lang === 'hi' ? 'en' : 'hi';
-      document.getElementById('langBtn').textContent = STATE.lang === 'hi' ? 'EN' : 'हिं';
+      applyStaticTranslations(); renderCrops();
+      if (STATE.activeCrop && document.getElementById('drawer').classList.contains('open')) openDrawer(STATE.activeCrop);
     });
     document.getElementById('resetCacheBtn').addEventListener('click', async () => {
       if ('caches' in window) {
@@ -435,6 +593,7 @@
       location.reload();
     });
 
+    applyStaticTranslations();
     loadCrops();
   </script>
 </body>
