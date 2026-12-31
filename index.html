@@ -263,7 +263,7 @@
   <header class="topbar">
     <div class="brand-wrap">
       <div class="brand-title">Krishi-one</div>
-      <div class="brand-sub"><span class="dot-live"></span><span id="statusText">ऑफ़लाइन रेडी • v21</span></div>
+      <div class="brand-sub"><span class="dot-live"></span><span id="statusText">ऑफ़लाइन रेडी • v22</span></div>
     </div>
     <div class="header-actions">
       <button class="icon-btn" id="langBtn" type="button">EN</button>
@@ -369,6 +369,31 @@
         ]
       }
     ];
+
+    async function loadCropsFromJSON() {
+      const CACHE_KEY = "krishi_crops_v22";
+      try {
+        const res = await fetch("./crops.json?v=22", { cache: "no-store" });
+        if (!res.ok) throw new Error("crops.json fetch failed");
+        const data = await res.json();
+        if (Array.isArray(data.crops) && data.crops.length) {
+          CROPS.length = 0;
+          CROPS.push(...data.crops);
+          localStorage.setItem(CACHE_KEY, JSON.stringify(data.crops));
+          renderCrops();
+          return;
+        }
+      } catch (_) {}
+
+      try {
+        const saved = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
+        if (Array.isArray(saved) && saved.length) {
+          CROPS.length = 0;
+          CROPS.push(...saved);
+          renderCrops();
+        }
+      } catch (_) {}
+    }
 
     const PROTECTION = [
       {
@@ -506,7 +531,7 @@
     $("langBtn").addEventListener("click", () => {
       lang = lang === "hi" ? "en" : "hi";
       $("langBtn").textContent = lang === "hi" ? "EN" : "हिं";
-      $("statusText").textContent = lang === "hi" ? "ऑफ़लाइन रेडी • v21" : "Offline Ready • v21";
+      $("statusText").textContent = lang === "hi" ? "ऑफ़लाइन रेडी • v22" : "Offline Ready • v22";
     });
     $("menuBtn").addEventListener("click", (e) => { e.stopPropagation(); $("menuDropdown").classList.toggle("open"); });
     document.addEventListener("click", () => $("menuDropdown").classList.remove("open"));
@@ -542,6 +567,7 @@
     }
 
     renderCrops();
+    loadCropsFromJSON();
     renderProtection();
     renderMandiBoard();
     calcMandi();
