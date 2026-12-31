@@ -1,0 +1,7 @@
+{
+  "version": "v30",
+  "files": [
+    "./crops.json",
+    "./crops/wheat.json"
+  ]
+}
