@@ -1,6 +1,6 @@
 (() => {
   const CSS = `
-    #ko-page-view{position:fixed;inset:0;z-index:999999;background:#f8fafc;overflow-y:auto;padding:14px;color:#0f172a;font-family:system-ui,sans-serif}
+    #ko-page-view{position:fixed;inset:0;z-index:2147483647;background:#f8fafc;overflow-y:auto;padding:14px;color:#0f172a;font-family:system-ui,sans-serif}
     #ko-topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#1e3a8a;color:#fff;padding:10px 14px;border-radius:10px;margin-bottom:14px;position:sticky;top:0;z-index:5}
     #ko-back-btn{background:#fff;color:#1e3a8a;border:0;border-radius:8px;padding:7px 12px;font-weight:700;font-size:13px;cursor:pointer;flex-shrink:0}
     #ko-page-title{font-size:15px;font-weight:700;margin:0;text-align:right}
@@ -15,6 +15,7 @@
     .ko-tbl th{background:#1e3a8a;color:#fff;padding:7px 8px;border:1px solid #cbd5e1;text-align:left}
     .ko-tbl td{padding:7px 8px;border:1px solid #cbd5e1;vertical-align:top}
     .ko-tbl tr:nth-child(even) td{background:#f8fafc}
+    .ko-hide-popup{opacity:0 !important;pointer-events:none !important}
   `;
   if (!document.getElementById("ko-page-style")) {
     const st = document.createElement("style");
@@ -101,13 +102,14 @@
     }
   };
 
-  let manualClosed = false;
-  let lastKey = "";
+  let activeKey = null;
+  let hiddenPopupEl = null;
 
   function detectKey(text) {
-    if (text.includes("धान (Paddy)") || text.includes("Paddy")) return "rice";
-    if (text.includes("गेहूँ") || text.includes("Wheat")) return "wheat";
-    if (text.includes("चना") || text.includes("Chickpea")) return "chickpea";
+    if (!text) return null;
+    if (text.includes("धान (Paddy)") || /\bPaddy\b/i.test(text)) return "rice";
+    if (text.includes("गेहूँ") || /\bWheat\b/i.test(text)) return "wheat";
+    if (text.includes("चना") || /\bChickpea\b/i.test(text)) return "chickpea";
     return null;
   }
 
@@ -119,4 +121,111 @@
       const r = el.getBoundingClientRect();
       return (t === "बंद करें" || t === "Close") && r.width > 0 && r.height > 0;
     });
-  
+  }
+
+  function findModalContainer(closeBtn) {
+    let node = closeBtn.parentElement;
+    let best = null;
+    while (node && node !== document.body) {
+      const r = node.getBoundingClientRect();
+      const s = getComputedStyle(node);
+      if (r.width >= 260 && r.height >= 220) best = node;
+      if (s.position === "fixed" || node.tagName === "DIALOG") break;
+      node = node.parentElement;
+    }
+    return best || closeBtn.parentElement;
+  }
+
+  function hidePopup(modal) {
+    if (!modal) return;
+    modal.classList.add("ko-hide-popup");
+    hiddenPopupEl = modal;
+    const parent = modal.parentElement;
+    if (parent && parent !== document.body) {
+      const ps = getComputedStyle(parent);
+      if (ps.position === "fixed" || ps.backgroundColor.includes("rgba")) {
+        parent.classList.add("ko-hide-popup");
+      }
+    }
+  }
+
+  function buildSheetHTML(data) {
+    return `
+      <div class="ko-sheet">
+        <div class="ko-hdr">
+          <h2>${data.title}</h2>
+          <p>भारत-स्तरीय सामान्य मार्गदर्शिका | सरकारी एवं कृषि विश्वविद्यालय स्रोतों पर आधारित</p>
+        </div>
+        <div class="ko-note">महत्त्वपूर्ण: स्थानीय कृषि विश्वविद्यालय/विभाग की नवीनतम अनुशंसा को प्राथमिकता दें।</div>
+        ${data.sections.map(s => `
+          <h3 class="ko-sec">${s.t}</h3>
+          <div class="ko-wrap"><table class="ko-tbl">
+            <thead><tr><th>क्रम</th><th>कृषि कार्य</th><th>वैज्ञानिक विधि</th><th>समय</th></tr></thead>
+            <tbody>${s.r.map(row => `<tr>${row.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody>
+          </table></div>
+        `).join("")}
+      </div>
+    `;
+  }
+
+  function closeFullPage() {
+    const view = document.getElementById("ko-page-view");
+    if (view) view.remove();
+    const closeBtn = findCloseButton();
+    if (closeBtn) closeBtn.click();
+    document.querySelectorAll(".ko-hide-popup").forEach((el) => el.classList.remove("ko-hide-popup"));
+    hiddenPopupEl = null;
+    activeKey = null;
+  }
+
+  function openFullPage(key) {
+    const data = CROPS[key] || { title: "फ़सल मार्गदर्शिका", sections: [] };
+    let view = document.getElementById("ko-page-view");
+    if (!view) {
+      view = document.createElement("div");
+      view.id = "ko-page-view";
+      document.body.appendChild(view);
+    }
+    view.innerHTML = `
+      <div id="ko-topbar">
+        <button id="ko-back-btn" type="button">← वापस फ़सलों पर</button>
+        <p id="ko-page-title">${data.title}</p>
+      </div>
+      ${data.sections.length ? buildSheetHTML(data) : ""}
+    `;
+    document.getElementById("ko-back-btn").onclick = closeFullPage;
+  }
+
+  document.addEventListener("click", (e) => {
+    if (e.target && e.target.closest("#ko-page-view")) return;
+    const card = e.target && e.target.closest("button, a, [role='button'], div, section");
+    if (!card) return;
+    const key = detectKey((card.innerText || "").slice(0, 120));
+    if (!key) return;
+    if (card.closest("main") || card.textContent.includes("किस्में • खाद")) {
+      activeKey = key;
+      openFullPage(key);
+    }
+  }, true);
+
+  function syncPageView() {
+    const closeBtn = findCloseButton();
+    if (closeBtn) {
+      const modal = findModalContainer(closeBtn);
+      const key = detectKey(modal ? (modal.innerText || "") : "") || activeKey;
+      hidePopup(modal);
+      if (key) {
+        activeKey = key;
+        openFullPage(key);
+      }
+      return;
+    }
+    if (!activeKey && hiddenPopupEl) {
+      document.querySelectorAll(".ko-hide-popup").forEach((el) => el.classList.remove("ko-hide-popup"));
+      hiddenPopupEl = null;
+    }
+  }
+
+  setInterval(syncPageView, 150);
+  window.addEventListener("load", syncPageView);
+})();
