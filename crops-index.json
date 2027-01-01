@@ -1,55 +1,387 @@
 [
-  { "id": "rice", "name": "धान (Paddy)", "category": "अनाज", "season": "खरीफ़", "desc": "किस्में • खाद • रोग/कीट", "order": 1 },
-  { "id": "wheat", "name": "गेहूँ (Wheat)", "category": "अनाज", "season": "रबी", "desc": "किस्में • खाद • रोग/कीट", "order": 2 },
-  { "id": "chickpea", "name": "चना (Chickpea)", "category": "दलहन", "season": "रबी", "desc": "किस्में • खाद • रोग/कीट", "order": 3 },
-  { "id": "barley", "name": "जौ (Barley)", "category": "अनाज", "season": "रबी", "desc": "किस्में • खाद • रोग/कीट", "order": 4 },
-  { "id": "maize", "name": "मक्का (Maize)", "category": "अनाज", "season": "खरीफ़ / रबी / ज़ायद", "desc": "किस्में • खाद • रोग/कीट", "order": 5 },
-  { "id": "jowar", "name": "ज्वार (Sorghum)", "category": "अनाज", "season": "खरीफ़ / रबी", "desc": "किस्में • खाद • रोग/कीट", "order": 6 },
-  { "id": "bajra", "name": "बाजरा (Pearl Millet)", "category": "अनाज", "season": "खरीफ़", "desc": "किस्में • खाद • रोग/कीट", "order": 7 },
-  { "id": "ragi", "name": "रागी / मड़ुआ (Finger Millet)", "category": "अनाज", "season": "खरीफ़", "desc": "किस्में • खाद • रोग/कीट", "order": 8 },
-  { "id": "kodo", "name": "कोदो (Kodo Millet)", "category": "अनाज", "season": "खरीफ़", "desc": "किस्में • खाद • रोग/कीट", "order": 9 },
-  { "id": "kutki", "name": "कुटकी (Little Millet)", "category": "अनाज", "season": "खरीफ़", "desc": "किस्में • खाद • रोग/कीट", "order": 10 },
-
-  { "id": "pigeonpea", "name": "अरहर / तुअर (Pigeon Pea)", "category": "दलहन", "season": "खरीफ़", "desc": "किस्में • खाद • रोग/कीट", "order": 11 },
-  { "id": "moong", "name": "मूँग (Green Gram)", "category": "दलहन", "season": "खरीफ़ / ज़ायद", "desc": "किस्में • खाद • रोग/कीट", "order": 12 },
-  { "id": "urad", "name": "उड़द (Black Gram)", "category": "दलहन", "season": "खरीफ़ / ज़ायद", "desc": "किस्में • खाद • रोग/कीट", "order": 13 },
-  { "id": "masoor", "name": "मसूर (Lentil)", "category": "दलहन", "season": "रबी", "desc": "किस्में • खाद • रोग/कीट", "order": 14 },
-  { "id": "pea", "name": "मटर (Field Pea)", "category": "दलहन", "season": "रबी", "desc": "किस्में • खाद • रोग/कीट", "order": 15 },
-  { "id": "lathyrus", "name": "तिवड़ा / खेसारी (Grass Pea)", "category": "दलहन", "season": "रबी", "desc": "किस्में • खाद • रोग/कीट", "order": 16 },
-  { "id": "rajma", "name": "राजमा (Kidney Bean)", "category": "दलहन", "season": "रबी / खरीफ़", "desc": "किस्में • खाद • रोग/कीट", "order": 17 },
-
-  { "id": "soybean", "name": "सोयाबीन (Soybean)", "category": "तिलहन", "season": "खरीफ़", "desc": "किस्में • खाद • रोग/कीट", "order": 18 },
-  { "id": "mustard", "name": "सरसों / राई (Mustard)", "category": "तिलहन", "season": "रबी", "desc": "किस्में • खाद • रोग/कीट", "order": 19 },
-  { "id": "groundnut", "name": "मूँगफली (Groundnut)", "category": "तिलहन", "season": "खरीफ़ / ज़ायद", "desc": "किस्में • खाद • रोग/कीट", "order": 20 },
-  { "id": "sesame", "name": "तिल (Sesame)", "category": "तिलहन", "season": "खरीफ़ / ज़ायद", "desc": "किस्में • खाद • रोग/कीट", "order": 21 },
-  { "id": "linseed", "name": "अलसी (Linseed)", "category": "तिलहन", "season": "रबी", "desc": "किस्में • खाद • रोग/कीट", "order": 22 },
-  { "id": "sunflower", "name": "सूरजमुखी (Sunflower)", "category": "तिलहन", "season": "रबी / ज़ायद", "desc": "किस्में • खाद • रोग/कीट", "order": 23 },
-  { "id": "castor", "name": "अरंडी (Castor)", "category": "तिलहन", "season": "खरीफ़", "desc": "किस्में • खाद • रोग/कीट", "order": 24 },
-  { "id": "niger", "name": "रामतिल (Niger)", "category": "तिलहन", "season": "खरीफ़", "desc": "किस्में • खाद • रोग/कीट", "order": 25 },
-
-  { "id": "sugarcane", "name": "गन्ना (Sugarcane)", "category": "नकदी", "season": "खरीफ़ / रबी", "desc": "किस्में • खाद • रोग/कीट", "order": 26 },
-  { "id": "cotton", "name": "कपास (Cotton)", "category": "नकदी", "season": "खरीफ़", "desc": "किस्में • खाद • रोग/कीट", "order": 27 },
-  { "id": "jute", "name": "जूट (Jute)", "category": "नकदी", "season": "खरीफ़", "desc": "किस्में • खाद • रोग/कीट", "order": 28 },
-
-  { "id": "potato", "name": "आलू (Potato)", "category": "सब्ज़ी", "season": "रबी", "desc": "किस्में • खाद • रोग/कीट", "order": 29 },
-  { "id": "onion", "name": "प्याज (Onion)", "category": "सब्ज़ी", "season": "खरीफ़ / रबी", "desc": "किस्में • खाद • रोग/कीट", "order": 30 },
-  { "id": "tomato", "name": "टमाटर (Tomato)", "category": "सब्ज़ी", "season": "खरीफ़ / रबी / ज़ायद", "desc": "किस्में • खाद • रोग/कीट", "order": 31 },
-  { "id": "brinjal", "name": "बैंगन (Brinjal)", "category": "सब्ज़ी", "season": "खरीफ़ / रबी / ज़ायद", "desc": "किस्में • खाद • रोग/कीट", "order": 32 },
-  { "id": "okra", "name": "भिंडी (Okra)", "category": "सब्ज़ी", "season": "खरीफ़ / ज़ायद", "desc": "किस्में • खाद • रोग/कीट", "order": 33 },
-  { "id": "cauliflower", "name": "फूलगोभी (Cauliflower)", "category": "सब्ज़ी", "season": "रबी", "desc": "किस्में • खाद • रोग/कीट", "order": 34 },
-  { "id": "cabbage", "name": "पत्तागोभी (Cabbage)", "category": "सब्ज़ी", "season": "रबी", "desc": "किस्में • खाद • रोग/कीट", "order": 35 },
-  { "id": "chilli", "name": "मिर्च (Chilli)", "category": "सब्ज़ी / मसाला", "season": "खरीफ़ / रबी / ज़ायद", "desc": "किस्में • खाद • रोग/कीट", "order": 36 },
-  { "id": "cucumber", "name": "खीरा (Cucumber)", "category": "सब्ज़ी", "season": "ज़ायद / खरीफ़", "desc": "किस्में • खाद • रोग/कीट", "order": 37 },
-  { "id": "bottlegourd", "name": "लौकी (Bottle Gourd)", "category": "सब्ज़ी", "season": "ज़ायद / खरीफ़", "desc": "किस्में • खाद • रोग/कीट", "order": 38 },
-  { "id": "bittergourd", "name": "करेला (Bitter Gourd)", "category": "सब्ज़ी", "season": "ज़ायद / खरीफ़", "desc": "किस्में • खाद • रोग/कीट", "order": 39 },
-  { "id": "pumpkin", "name": "कद्दू (Pumpkin)", "category": "सब्ज़ी", "season": "ज़ायद / खरीफ़", "desc": "किस्में • खाद • रोग/कीट", "order": 40 },
-  { "id": "watermelon", "name": "तरबूज़ (Watermelon)", "category": "फल", "season": "ज़ायद", "desc": "किस्में • खाद • रोग/कीट", "order": 41 },
-  { "id": "muskmelon", "name": "खरबूज़ (Muskmelon)", "category": "फल", "season": "ज़ायद", "desc": "किस्में • खाद • रोग/कीट", "order": 42 },
-
-  { "id": "garlic", "name": "लहसुन (Garlic)", "category": "मसाला", "season": "रबी", "desc": "किस्में • खाद • रोग/कीट", "order": 43 },
-  { "id": "coriander", "name": "धनिया (Coriander)", "category": "मसाला", "season": "रबी", "desc": "किस्में • खाद • रोग/कीट", "order": 44 },
-  { "id": "cumin", "name": "जीरा (Cumin)", "category": "मसाला", "season": "रबी", "desc": "किस्में • खाद • रोग/कीट", "order": 45 },
-  { "id": "turmeric", "name": "हल्दी (Turmeric)", "category": "मसाला", "season": "खरीफ़", "desc": "किस्में • खाद • रोग/कीट", "order": 46 },
-  { "id": "ginger", "name": "अदरक (Ginger)", "category": "मसाला", "season": "खरीफ़", "desc": "किस्में • खाद • रोग/कीट", "order": 47 },
-  { "id": "fenugreek", "name": "मेथी (Fenugreek)", "category": "मसाला", "season": "रबी", "desc": "किस्में • खाद • रोग/कीट", "order": 48 }
+  {
+    "id": "rice",
+    "name": "धान (Paddy)",
+    "category": "अनाज",
+    "season": "खरीफ़",
+    "desc": "किस्में • खाद • रोग/कीट",
+    "order": 1
+  },
+  {
+    "id": "wheat",
+    "name": "गेहूँ (Wheat)",
+    "category": "अनाज",
+    "season": "रबी",
+    "desc": "किस्में • खाद • रोग/कीट",
+    "order": 2
+  },
+  {
+    "id": "chickpea",
+    "name": "चना (Chickpea)",
+    "category": "दलहन",
+    "season": "रबी",
+    "desc": "किस्में • खाद • रोग/कीट",
+    "order": 3,
+    "file": "crops/chickpea.json"
+  },
+  {
+    "id": "barley",
+    "name": "जौ (Barley)",
+    "category": "अनाज",
+    "season": "रबी",
+    "desc": "किस्में • खाद • रोग/कीट",
+    "order": 4
+  },
+  {
+    "id": "maize",
+    "name": "मक्का (Maize)",
+    "category": "अनाज",
+    "season": "खरीफ़ / रबी / ज़ायद",
+    "desc": "किस्में • खाद • रोग/कीट",
+    "order": 5
+  },
+  {
+    "id": "jowar",
+    "name": "ज्वार (Sorghum)",
+    "category": "अनाज",
+    "season": "खरीफ़ / रबी",
+    "desc": "किस्में • खाद • रोग/कीट",
+    "order": 6
+  },
+  {
+    "id": "bajra",
+    "name": "बाजरा (Pearl Millet)",
+    "category": "अनाज",
+    "season": "खरीफ़",
+    "desc": "किस्में • खाद • रोग/कीट",
+    "order": 7
+  },
+  {
+    "id": "ragi",
+    "name": "रागी / मड़ुआ (Finger Millet)",
+    "category": "अनाज",
+    "season": "खरीफ़",
+    "desc": "किस्में • खाद • रोग/कीट",
+    "order": 8
+  },
+  {
+    "id": "kodo",
+    "name": "कोदो (Kodo Millet)",
+    "category": "अनाज",
+    "season": "खरीफ़",
+    "desc": "किस्में • खाद • रोग/कीट",
+    "order": 9
+  },
+  {
+    "id": "kutki",
+    "name": "कुटकी (Little Millet)",
+    "category": "अनाज",
+    "season": "खरीफ़",
+    "desc": "किस्में • खाद • रोग/कीट",
+    "order": 10
+  },
+  {
+    "id": "pigeonpea",
+    "name": "अरहर / तुअर (Pigeon Pea)",
+    "category": "दलहन",
+    "season": "खरीफ़",
+    "desc": "किस्में • खाद • रोग/कीट",
+    "order": 11
+  },
+  {
+    "id": "moong",
+    "name": "मूँग (Green Gram)",
+    "category": "दलहन",
+    "season": "खरीफ़ / ज़ायद",
+    "desc": "किस्में • खाद • रोग/कीट",
+    "order": 12
+  },
+  {
+    "id": "urad",
+    "name": "उड़द (Black Gram)",
+    "category": "दलहन",
+    "season": "खरीफ़ / ज़ायद",
+    "desc": "किस्में • खाद • रोग/कीट",
+    "order": 13
+  },
+  {
+    "id": "masoor",
+    "name": "मसूर (Lentil)",
+    "category": "दलहन",
+    "season": "रबी",
+    "desc": "किस्में • खाद • रोग/कीट",
+    "order": 14
+  },
+  {
+    "id": "pea",
+    "name": "मटर (Field Pea)",
+    "category": "दलहन",
+    "season": "रबी",
+    "desc": "किस्में • खाद • रोग/कीट",
+    "order": 15
+  },
+  {
+    "id": "lathyrus",
+    "name": "तिवड़ा / खेसारी (Grass Pea)",
+    "category": "दलहन",
+    "season": "रबी",
+    "desc": "किस्में • खाद • रोग/कीट",
+    "order": 16
+  },
+  {
+    "id": "rajma",
+    "name": "राजमा (Kidney Bean)",
+    "category": "दलहन",
+    "season": "रबी / खरीफ़",
+    "desc": "किस्में • खाद • रोग/कीट",
+    "order": 17
+  },
+  {
+    "id": "soybean",
+    "name": "सोयाबीन (Soybean)",
+    "category": "तिलहन",
+    "season": "खरीफ़",
+    "desc": "किस्में • खाद • रोग/कीट",
+    "order": 18
+  },
+  {
+    "id": "mustard",
+    "name": "सरसों / राई (Mustard)",
+    "category": "तिलहन",
+    "season": "रबी",
+    "desc": "किस्में • खाद • रोग/कीट",
+    "order": 19
+  },
+  {
+    "id": "groundnut",
+    "name": "मूँगफली (Groundnut)",
+    "category": "तिलहन",
+    "season": "खरीफ़ / ज़ायद",
+    "desc": "किस्में • खाद • रोग/कीट",
+    "order": 20
+  },
+  {
+    "id": "sesame",
+    "name": "तिल (Sesame)",
+    "category": "तिलहन",
+    "season": "खरीफ़ / ज़ायद",
+    "desc": "किस्में • खाद • रोग/कीट",
+    "order": 21
+  },
+  {
+    "id": "linseed",
+    "name": "अलसी (Linseed)",
+    "category": "तिलहन",
+    "season": "रबी",
+    "desc": "किस्में • खाद • रोग/कीट",
+    "order": 22
+  },
+  {
+    "id": "sunflower",
+    "name": "सूरजमुखी (Sunflower)",
+    "category": "तिलहन",
+    "season": "रबी / ज़ायद",
+    "desc": "किस्में • खाद • रोग/कीट",
+    "order": 23
+  },
+  {
+    "id": "castor",
+    "name": "अरंडी (Castor)",
+    "category": "तिलहन",
+    "season": "खरीफ़",
+    "desc": "किस्में • खाद • रोग/कीट",
+    "order": 24
+  },
+  {
+    "id": "niger",
+    "name": "रामतिल (Niger)",
+    "category": "तिलहन",
+    "season": "खरीफ़",
+    "desc": "किस्में • खाद • रोग/कीट",
+    "order": 25
+  },
+  {
+    "id": "sugarcane",
+    "name": "गन्ना (Sugarcane)",
+    "category": "नकदी",
+    "season": "खरीफ़ / रबी",
+    "desc": "किस्में • खाद • रोग/कीट",
+    "order": 26
+  },
+  {
+    "id": "cotton",
+    "name": "कपास (Cotton)",
+    "category": "नकदी",
+    "season": "खरीफ़",
+    "desc": "किस्में • खाद • रोग/कीट",
+    "order": 27
+  },
+  {
+    "id": "jute",
+    "name": "जूट (Jute)",
+    "category": "नकदी",
+    "season": "खरीफ़",
+    "desc": "किस्में • खाद • रोग/कीट",
+    "order": 28
+  },
+  {
+    "id": "potato",
+    "name": "आलू (Potato)",
+    "category": "सब्ज़ी",
+    "season": "रबी",
+    "desc": "किस्में • खाद • रोग/कीट",
+    "order": 29
+  },
+  {
+    "id": "onion",
+    "name": "प्याज (Onion)",
+    "category": "सब्ज़ी",
+    "season": "खरीफ़ / रबी",
+    "desc": "किस्में • खाद • रोग/कीट",
+    "order": 30
+  },
+  {
+    "id": "tomato",
+    "name": "टमाटर (Tomato)",
+    "category": "सब्ज़ी",
+    "season": "खरीफ़ / रबी / ज़ायद",
+    "desc": "किस्में • खाद • रोग/कीट",
+    "order": 31
+  },
+  {
+    "id": "brinjal",
+    "name": "बैंगन (Brinjal)",
+    "category": "सब्ज़ी",
+    "season": "खरीफ़ / रबी / ज़ायद",
+    "desc": "किस्में • खाद • रोग/कीट",
+    "order": 32
+  },
+  {
+    "id": "okra",
+    "name": "भिंडी (Okra)",
+    "category": "सब्ज़ी",
+    "season": "खरीफ़ / ज़ायद",
+    "desc": "किस्में • खाद • रोग/कीट",
+    "order": 33
+  },
+  {
+    "id": "cauliflower",
+    "name": "फूलगोभी (Cauliflower)",
+    "category": "सब्ज़ी",
+    "season": "रबी",
+    "desc": "किस्में • खाद • रोग/कीट",
+    "order": 34
+  },
+  {
+    "id": "cabbage",
+    "name": "पत्तागोभी (Cabbage)",
+    "category": "सब्ज़ी",
+    "season": "रबी",
+    "desc": "किस्में • खाद • रोग/कीट",
+    "order": 35
+  },
+  {
+    "id": "chilli",
+    "name": "मिर्च (Chilli)",
+    "category": "सब्ज़ी / मसाला",
+    "season": "खरीफ़ / रबी / ज़ायद",
+    "desc": "किस्में • खाद • रोग/कीट",
+    "order": 36
+  },
+  {
+    "id": "cucumber",
+    "name": "खीरा (Cucumber)",
+    "category": "सब्ज़ी",
+    "season": "ज़ायद / खरीफ़",
+    "desc": "किस्में • खाद • रोग/कीट",
+    "order": 37
+  },
+  {
+    "id": "bottlegourd",
+    "name": "लौकी (Bottle Gourd)",
+    "category": "सब्ज़ी",
+    "season": "ज़ायद / खरीफ़",
+    "desc": "किस्में • खाद • रोग/कीट",
+    "order": 38
+  },
+  {
+    "id": "bittergourd",
+    "name": "करेला (Bitter Gourd)",
+    "category": "सब्ज़ी",
+    "season": "ज़ायद / खरीफ़",
+    "desc": "किस्में • खाद • रोग/कीट",
+    "order": 39
+  },
+  {
+    "id": "pumpkin",
+    "name": "कद्दू (Pumpkin)",
+    "category": "सब्ज़ी",
+    "season": "ज़ायद / खरीफ़",
+    "desc": "किस्में • खाद • रोग/कीट",
+    "order": 40
+  },
+  {
+    "id": "watermelon",
+    "name": "तरबूज़ (Watermelon)",
+    "category": "फल",
+    "season": "ज़ायद",
+    "desc": "किस्में • खाद • रोग/कीट",
+    "order": 41
+  },
+  {
+    "id": "muskmelon",
+    "name": "खरबूज़ (Muskmelon)",
+    "category": "फल",
+    "season": "ज़ायद",
+    "desc": "किस्में • खाद • रोग/कीट",
+    "order": 42
+  },
+  {
+    "id": "garlic",
+    "name": "लहसुन (Garlic)",
+    "category": "मसाला",
+    "season": "रबी",
+    "desc": "किस्में • खाद • रोग/कीट",
+    "order": 43
+  },
+  {
+    "id": "coriander",
+    "name": "धनिया (Coriander)",
+    "category": "मसाला",
+    "season": "रबी",
+    "desc": "किस्में • खाद • रोग/कीट",
+    "order": 44
+  },
+  {
+    "id": "cumin",
+    "name": "जीरा (Cumin)",
+    "category": "मसाला",
+    "season": "रबी",
+    "desc": "किस्में • खाद • रोग/कीट",
+    "order": 45
+  },
+  {
+    "id": "turmeric",
+    "name": "हल्दी (Turmeric)",
+    "category": "मसाला",
+    "season": "खरीफ़",
+    "desc": "किस्में • खाद • रोग/कीट",
+    "order": 46
+  },
+  {
+    "id": "ginger",
+    "name": "अदरक (Ginger)",
+    "category": "मसाला",
+    "season": "खरीफ़",
+    "desc": "किस्में • खाद • रोग/कीट",
+    "order": 47
+  },
+  {
+    "id": "fenugreek",
+    "name": "मेथी (Fenugreek)",
+    "category": "मसाला",
+    "season": "रबी",
+    "desc": "किस्में • खाद • रोग/कीट",
+    "order": 48
+  }
 ]
