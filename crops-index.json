@@ -1,8 +1,7 @@
 {
   "crops": [
     {
-      "id": "wheat",
-      "name": "गेहूँ (Wheat)",
+      "name": "गेहूँ",
       "file": "crops/wheat.json"
     }
   ]
