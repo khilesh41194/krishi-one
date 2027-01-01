@@ -1,0 +1,32 @@
+name: Krishi-one Crop Bot
+
+on:
+  workflow_dispatch:
+    inputs:
+      instruction:
+        description: 'क्या अपडेट करना है'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  update-data:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Run Bot
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          INSTRUCTION: ${{ github.event.inputs.instruction }}
+        run: node scripts/update-bot.mjs
+      - name: Commit & Push
+        run: |
+          git config user.name "krishi-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add crops-index.json crops/ news.json
+          git diff --cached --quiet || (git commit -m "bot: update" && git push)
