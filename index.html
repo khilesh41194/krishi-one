@@ -19,6 +19,7 @@
     .modal-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
     h4 { margin: 14px 0 6px; color: #1f5c34; }
     ul { margin: 0 0 8px 18px; }
+    .err { background: #fff3f3; border: 1px solid #f0b4b4; color: #8a1c1c; padding: 12px; border-radius: 10px; }
   </style>
 </head>
 <body>
@@ -28,7 +29,7 @@
   </header>
 
   <div class="controls">
-    <input id="search-input" type="search" placeholder="फ़सल खोजें..." oninput="filterCrops()" style="flex:1;min-width:180px;" />
+    <input id="search-input" type="search" placeholder="फ़सल खोजें..." oninput="renderList()" style="flex:1;min-width:180px;" />
     <button class="secondary" type="button" onclick="setSeason('')">सभी</button>
     <button class="secondary" type="button" onclick="setSeason('खरीफ़')">खरीफ़</button>
     <button class="secondary" type="button" onclick="setSeason('रबी')">रबी</button>
@@ -51,25 +52,32 @@
     let allCrops = [];
     let currentSeason = "";
 
+    async function fetchJson(url) {
+      const res = await fetch(`${url}${url.includes("?") ? "&" : "?"}v=${Date.now()}`, { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status} (${url})`);
+      return res.json();
+    }
+
     async function loadIndex() {
       const box = document.getElementById("crop-list-box");
       box.innerHTML = "लोड हो रहा है...";
-      try {
-        const res = await fetch(`./crops-index.json?v=${Date.now()}`, { cache: "no-store" });
-        const data = await res.json();
-        allCrops = Array.isArray(data) ? data : (data.crops || []);
-        renderList();
-      } catch {
-        box.innerHTML = "<p>crops-index.json लोड नहीं हो सका।</p>";
+      const candidates = ["./crops-index.json", "./crops/index.json"];
+      for (const url of candidates) {
+        try {
+          const data = await fetchJson(url);
+          const list = Array.isArray(data) ? data : (data.crops || data.items || []);
+          if (Array.isArray(list) && list.length) {
+            allCrops = list.map((x) => typeof x === "string" ? { id: x, name: x } : x);
+            renderList();
+            return;
+          }
+        } catch {}
       }
+      box.innerHTML = `<div class="err"><strong>crops-index.json नहीं मिला या खाली है।</strong><br>GitHub Actions में बॉट रन करके <code>crops-index.json</code> बनाओ।</div>`;
     }
 
     function setSeason(s) {
       currentSeason = s;
-      renderList();
-    }
-
-    function filterCrops() {
       renderList();
     }
 
@@ -85,13 +93,66 @@
         box.innerHTML = "<p>कोई फ़सल नहीं मिली।</p>";
         return;
       }
-      box.innerHTML = list.map((c) => `
-        <div class="card" onclick="openCropModal('${c.id}')">
-          <strong>${c.name || c.id}</strong>
-          <div style="font-size:13px;color:#556;">${c.category || ""} ${c.season ? "• " + c.season : ""}</div>
-        </div>
-      `).join("");
+      box.innerHTML = list.map((c) => {
+        const id = c.id || c.slug || (c.file || "").replace(/^crops\/|\.json$/g, "");
+        return `
+          <div class="card" onclick="openCropModal('${id}', '${(c.file || "").replace(/'/g, "")}')">
+            <strong>${c.name || id}</strong>
+            <div style="font-size:13px;color:#556;">${c.category || ""} ${c.season ? "• " + c.season : ""}</div>
+          </div>
+        `;
+      }).join("");
     }
 
-    async function openCropModal(cropId) {
-      document.getElementById("crop-modal").classList.add
+    async function openCropModal(cropId, customFile = "") {
+      document.getElementById("crop-modal").classList.add("open");
+      document.getElementById("modal-title").textContent = cropId;
+      const box = document.getElementById("crop-details-box");
+      box.innerHTML = "लोड हो रहा है...";
+      try {
+        const path = customFile ? `./${customFile.replace(/^\.\//, "")}` : `./crops/${cropId}.json`;
+        const d = await fetchJson(path);
+        document.getElementById("modal-title").textContent = d.name || cropId;
+
+        const blocks = [
+          ["किस्में", d.varieties],
+          ["बीज उपचार", d.seedTreatment],
+          ["खाद / उर्वरक", d.fertilizer],
+          ["रोग", d.diseases],
+          ["कीट", d.pests],
+        ];
+        let html = "";
+        for (const [title, arr] of blocks) {
+          if (Array.isArray(arr) && arr.length) {
+            html += `<h4>${title}</h4><ul>` + arr.map((x) => `<li>${typeof x === "string" ? x : JSON.stringify(x)}</li>`).join("") + `</ul>`;
+          }
+        }
+        if (Array.isArray(d.sections)) {
+          for (const s of d.sections) {
+            if (Array.isArray(s.items) && s.items.length) {
+              html += `<h4>${s.title || "जानकारी"}</h4><ul>` + s.items.map((x) => `<li>${typeof x === "string" ? x : JSON.stringify(x)}</li>`).join("") + `</ul>`;
+            }
+          }
+        }
+        box.innerHTML = html || "<p>इस फ़सल का JSON डेटा खाली है।</p>";
+      } catch (e) {
+        box.innerHTML = `<div class="err">डेटा लोड नहीं हो सका: ${e.message}</div>`;
+      }
+    }
+
+    function closeModal() {
+      document.getElementById("crop-modal").classList.remove("open");
+    }
+
+    async function resetCache() {
+      if ("caches" in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((k) => caches.delete(k)));
+      }
+      location.reload();
+    }
+
+    loadIndex();
+  </script>
+</body>
+</html>
