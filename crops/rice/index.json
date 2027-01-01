@@ -1,0 +1,10 @@
+{
+  "crop": "rice",
+  "title": "धान (Paddy)",
+  "items": [
+    { "key": "guide", "label": "खेती गाइड (A-to-Z)", "file": "guide.json" },
+    { "key": "seeds", "label": "बीज / वैरायटी", "file": "seeds.json" },
+    { "key": "pgr", "label": "पीजीआर (PGR)", "file": "pgr.json" },
+    { "key": "protection", "label": "क्रॉप प्रोटेक्शन", "file": "protection.json" }
+  ]
+}
