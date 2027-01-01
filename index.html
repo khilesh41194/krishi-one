@@ -5,596 +5,93 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Krishi-one</title>
   <style>
-    :root {
-      --green: #1f6f3b;
-      --green-dark: #15522a;
-      --bg: #f4f7f5;
-      --card: #ffffff;
-      --text: #18221b;
-      --muted: #5a695f;
-      --border: #dce5df;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding-bottom: 76px;
-    }
-    header {
-      background: var(--green);
-      color: #fff;
-      padding: 14px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-    }
-    header h1 { margin: 0; font-size: 20px; }
-    header .sub { font-size: 12px; opacity: 0.9; margin-top: 2px; }
-    .hdr-actions { display: flex; gap: 8px; align-items: center; }
-    button, input { font-family: inherit; }
-    .btn {
-      border: 1px solid rgba(255,255,255,0.35);
-      background: rgba(255,255,255,0.12);
-      color: #fff;
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .container { max-width: 860px; margin: 0 auto; padding: 14px; }
-    .search-box {
-      width: 100%;
-      padding: 12px 14px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: #fff;
-      font-size: 15px;
-      margin-bottom: 10px;
-    }
-    .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-    .chip {
-      border: 1px solid var(--green);
-      color: var(--green);
-      background: #fff;
-      border-radius: 999px;
-      padding: 6px 14px;
-      font-size: 14px;
-      cursor: pointer;
-    }
-    .chip.active { background: var(--green); color: #fff; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--green);
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      cursor: pointer;
-    }
-    .badges { display: flex; gap: 6px; margin-bottom: 6px; }
-    .badge {
-      font-size: 11px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: #e6f3ea;
-      color: var(--green-dark);
-      font-weight: 600;
-    }
-    .title { font-size: 17px; font-weight: 700; }
-    .summary { font-size: 13px; color: var(--muted); margin-top: 3px; }
-    .arrow { font-size: 20px; color: var(--muted); padding-left: 10px; }
-
-    .backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.45);
-      display: none; z-index: 40;
-    }
-    .backdrop.open { display: block; }
-    .drawer {
-      position: fixed; left: 0; right: 0; bottom: 0;
-      max-height: 90vh; overflow-y: auto;
-      background: #fff; border-radius: 18px 18px 0 0;
-      padding: 18px 14px 36px; z-index: 50; display: none;
-    }
-    .drawer.open { display: block; }
-    .drawer-top {
-      display: flex; justify-content: space-between; align-items: start;
-      gap: 12px; margin-bottom: 10px;
-    }
-    .drawer h2 { margin: 0; font-size: 20px; }
-    .close-btn {
-      border: 1px solid var(--border); background: #f4f7f5;
-      border-radius: 8px; padding: 6px 12px; cursor: pointer;
-      white-space: nowrap;
-    }
-    .hint-note {
-      font-size: 12.5px; color: var(--green-dark);
-      background: #eef6f0; border-radius: 8px; padding: 7px 10px;
-      margin-bottom: 8px;
-    }
-    .table-wrap {
-      width: 100%; overflow-x: auto; margin-top: 10px;
-      border: 1px solid var(--border); border-radius: 10px;
-    }
-    table.detail-table {
-      width: 100%; border-collapse: collapse; min-width: 340px;
-      font-size: 13.5px;
-    }
-    table.detail-table th {
-      background: var(--green); color: #fff; text-align: left;
-      padding: 9px 10px; font-weight: 600;
-    }
-    table.detail-table td {
-      border-top: 1px solid var(--border);
-      padding: 9px 10px; vertical-align: top; line-height: 1.45;
-    }
-    table.detail-table tr:nth-child(even) td { background: #f8fbf9; }
-    table.detail-table td.key-col {
-      width: 34%; font-weight: 700; color: var(--green-dark);
-      background: #eef6f0;
-    }
-    tr.clickable-row { cursor: pointer; }
-    tr.clickable-row:hover td { background: #e6f3ea !important; }
-    .row-arrow { color: var(--green-dark); font-weight: 700; margin-left: 6px; }
-    .sub-line { margin-bottom: 5px; }
-    .sub-line:last-child { margin-bottom: 0; }
-
-    .sub-drawer {
-      position: fixed; left: 0; right: 0; bottom: 0;
-      max-height: 92vh; overflow-y: auto;
-      background: #fff; border-radius: 18px 18px 0 0;
-      padding: 18px 14px 36px; z-index: 70; display: none;
-      box-shadow: 0 -8px 28px rgba(0,0,0,0.22);
-    }
-    .sub-drawer.open { display: block; }
-    .sub-head {
-      display: flex; justify-content: space-between; align-items: center;
-      gap: 10px; margin-bottom: 12px;
-    }
-
-    .source-box {
-      background: #eef6f0; border: 1px solid #cce2d3;
-      border-radius: 10px; padding: 10px 12px; font-size: 13px; margin-top: 12px;
-    }
-    .source-box ul { margin: 6px 0 0; padding-left: 18px; }
-    .disclaimer-box {
-      background: #fff8e7; border: 1px solid #f0d78c;
-      border-radius: 10px; padding: 10px 12px; font-size: 12px; margin-top: 10px;
-    }
-
-    .bottom-nav {
-      position: fixed; left: 0; right: 0; bottom: 0;
-      background: #fff; border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(3, 1fr); z-index: 30;
-    }
-    .nav-btn {
-      border: 0; background: transparent; padding: 12px 6px;
-      font-size: 14px; color: var(--muted); cursor: pointer;
-    }
-    .nav-btn.active { color: var(--green); font-weight: 700; border-top: 2px solid var(--green); }
-    .info-card {
-      background: #fff; border: 1px solid var(--border);
-      border-radius: 12px; padding: 16px; margin-bottom: 12px;
-    }
+    body { font-family: system-ui, sans-serif; margin: 0; background: #f4f7f4; color: #162418; }
+    header { background: #1f5c34; color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
+    .controls { padding: 12px 16px; display: flex; gap: 8px; flex-wrap: wrap; }
+    input, button { padding: 9px 12px; border-radius: 8px; border: 1px solid #cbd5cb; font-size: 14px; }
+    button { background: #1f5c34; color: #fff; border: none; cursor: pointer; }
+    button.secondary { background: #e6efe8; color: #1f5c34; }
+    .grid { padding: 0 16px 24px; display: grid; gap: 10px; }
+    .card { background: #fff; border-radius: 12px; padding: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.08); cursor: pointer; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: none; align-items: flex-end; justify-content: center; }
+    .modal-bg.open { display: flex; }
+    .modal { background: #fff; width: 100%; max-width: 720px; max-height: 85vh; overflow: auto; border-radius: 16px 16px 0 0; padding: 18px; }
+    .modal-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    h4 { margin: 14px 0 6px; color: #1f5c34; }
+    ul { margin: 0 0 8px 18px; }
   </style>
 </head>
 <body>
   <header>
-    <div>
-      <h1>Krishi-one</h1>
-      <div class="sub" id="statusText">ऑफ़लाइन रेडी • v30</div>
-    </div>
-    <div class="hdr-actions">
-      <button class="btn" id="langBtn" type="button">EN</button>
-      <button class="btn" id="resetCacheBtn" type="button">⋮ कैश रीसेट</button>
-    </div>
+    <div><strong>Krishi-one</strong></div>
+    <button class="secondary" type="button" onclick="resetCache()">कैश रीसेट</button>
   </header>
 
-  <main class="container">
-    <section id="tab-crops">
-      <input id="searchInput" class="search-box" type="search" placeholder="फ़सल या किस्म खोजें (धान, गेहूँ, चना, मूँग...)" />
-      <div class="chips" id="seasonChips">
-        <button class="chip active" data-season="all">सभी</button>
-        <button class="chip" data-season="Kharif">खरीफ़</button>
-        <button class="chip" data-season="Rabi">रबी</button>
-        <button class="chip" data-season="Zaid">ज़ायद</button>
+  <div class="controls">
+    <input id="search-input" type="search" placeholder="फ़सल खोजें..." oninput="filterCrops()" style="flex:1;min-width:180px;" />
+    <button class="secondary" type="button" onclick="setSeason('')">सभी</button>
+    <button class="secondary" type="button" onclick="setSeason('खरीफ़')">खरीफ़</button>
+    <button class="secondary" type="button" onclick="setSeason('रबी')">रबी</button>
+    <button class="secondary" type="button" onclick="setSeason('ज़ायद')">ज़ायद</button>
+  </div>
+
+  <div id="crop-list-box" class="grid"></div>
+
+  <div id="crop-modal" class="modal-bg" onclick="if(event.target===this)closeModal()">
+    <div class="modal">
+      <div class="modal-top">
+        <strong id="modal-title">फ़सल</strong>
+        <button class="secondary" type="button" onclick="closeModal()">बंद करें</button>
       </div>
-      <div id="cropList"></div>
-    </section>
-
-    <section id="tab-protection" style="display:none;"></section>
-    <section id="tab-mandi" style="display:none;"></section>
-  </main>
-
-  <div class="backdrop" id="backdrop"></div>
-
-  <aside class="drawer" id="drawer" aria-live="polite">
-    <div class="drawer-top">
-      <div>
-        <div class="badges" id="drawerBadges"></div>
-        <h2 id="drawerTitle"></h2>
-      </div>
-      <button class="close-btn" id="closeDrawerBtn" type="button">बंद करें</button>
+      <div id="crop-details-box" style="margin-top:12px;"></div>
     </div>
-    <div id="drawerBody"></div>
-  </aside>
-
-  <aside class="sub-drawer" id="subDrawer" aria-live="polite">
-    <div class="sub-head">
-      <h3 id="subDrawerTitle" style="margin:0;"></h3>
-      <button class="close-btn" id="closeSubDrawerBtn" type="button">← वापस</button>
-    </div>
-    <div id="subDrawerBody"></div>
-  </aside>
-
-  <nav class="bottom-nav">
-    <button class="nav-btn active" data-tab="crops" id="navCrops">फ़सलें</button>
-    <button class="nav-btn" data-tab="protection" id="navProtection">प्रोटेक्शन</button>
-    <button class="nav-btn" data-tab="mandi" id="navMandi">मंडी भाव</button>
-  </nav>
+  </div>
 
   <script>
-    const STATE = { crops: [], season: 'all', query: '', lang: 'hi', activeCrop: null, version: 'v30' };
+    let allCrops = [];
+    let currentSeason = "";
 
-    const UI_TEXT = {
-      hi: {
-        statusPrefix: 'ऑफ़लाइन रेडी', toggleBtn: 'EN', resetBtn: '⋮ कैश रीसेट',
-        searchPlaceholder: 'फ़सल या किस्म खोजें (धान, गेहूँ, चना, मूँग...)',
-        seasons: { all: 'सभी', Kharif: 'खरीफ़', Rabi: 'रबी', Zaid: 'ज़ायद' },
-        navCrops: 'फ़सलें', navProtection: 'प्रोटेक्शन', navMandi: 'मंडी भाव',
-        closeBtn: 'बंद करें', backBtn: '← वापस',
-        rowHint: 'किस्म, बीज उपचार, खाद, रोग या कीट पर क्लिक करके पूरी लिस्ट देखें।',
-        noCrop: 'कोई फ़सल नहीं मिली।', loadError: 'फ़सल डेटा लोड नहीं हो सका।',
-        colKey: 'विषय / कॉलम', colVal: 'विवरण', scopeLabel: 'दायरा', keyPoint: 'मुख्य बिंदु',
-        sourceLabel: 'स्रोत', noteLabel: 'नोट', cropBadge: 'फ़सल',
-        varCol: 'किस्म / वैरायटी', typeCol: 'प्रकार', durCol: 'अवधि (दिन)',
-        yieldCol: 'उत्पादन', regCol: 'क्षेत्र', suitCol: 'उपयुक्तता',
-        catCol: 'श्रेणी', techCol: 'टेक्निकल / दवा', doseCol: 'मात्रा / किलो',
-        acreCol: 'एकड़ / स्थिति', compatCol: 'संगतता', subKeyCol: 'उप-बिंदु', subValCol: 'विवरण',
-        protTitle: 'सुरक्षा व लेबल नियम',
-        protBody: 'किसी भी कीटनाशक, फफूंदनाशक या खरपतवारनाशक का उपयोग करने से पहले उत्पाद लेबल और अपने राज्य कृषि विश्वविद्यालय / KVK की सिफारिश अवश्य जांचें।',
-        mandiTitle: 'मंडी भाव संदर्भ',
-        mandiBody: 'लाइव मंडी भाव के लिए e-NAM / Agmarknet और नजदीकी मंडी के आधिकारिक रिकॉर्ड देखें।'
-      },
-      en: {
-        statusPrefix: 'Offline Ready', toggleBtn: 'हिं', resetBtn: '⋮ Reset Cache',
-        searchPlaceholder: 'Search crop or variety (Paddy, Wheat, Chickpea, Moong...)',
-        seasons: { all: 'All', Kharif: 'Kharif', Rabi: 'Rabi', Zaid: 'Zaid' },
-        navCrops: 'Crops', navProtection: 'Protection', navMandi: 'Mandi Rates',
-        closeBtn: 'Close', backBtn: '← Back',
-        rowHint: 'Tap Varieties, Seed Treatment, Fertilizer, Diseases, or Pests for the full list.',
-        noCrop: 'No crop found.', loadError: 'Could not load crop data.',
-        colKey: 'Topic / Column', colVal: 'Details', scopeLabel: 'Scope', keyPoint: 'Key Point',
-        sourceLabel: 'Sources', noteLabel: 'Note', cropBadge: 'Crop',
-        varCol: 'Variety', typeCol: 'Type', durCol: 'Duration (Days)',
-        yieldCol: 'Yield', regCol: 'Region', suitCol: 'Suitability',
-        catCol: 'Category', techCol: 'Technical / Product', doseCol: 'Dose / kg',
-        acreCol: 'Acre / Status', compatCol: 'Compatibility', subKeyCol: 'Sub-topic', subValCol: 'Details',
-        protTitle: 'Safety & Label Rules',
-        protBody: 'Always verify the product label and state agricultural university / KVK recommendations before applying any pesticide, fungicide, or herbicide.',
-        mandiTitle: 'Mandi Price Reference',
-        mandiBody: 'Check e-NAM / Agmarknet and official records of nearby mandis for live rates.'
+    async function loadIndex() {
+      const box = document.getElementById("crop-list-box");
+      box.innerHTML = "लोड हो रहा है...";
+      try {
+        const res = await fetch(`./crops-index.json?v=${Date.now()}`, { cache: "no-store" });
+        const data = await res.json();
+        allCrops = Array.isArray(data) ? data : (data.crops || []);
+        renderList();
+      } catch {
+        box.innerHTML = "<p>crops-index.json लोड नहीं हो सका।</p>";
       }
-    };
-
-    const LABEL_MAP = {
-      hi: {
-        soil_and_climate: '1. मिट्टी एवं जलवायु',
-        land_preparation: '2. खेत की तैयारी, समतलीकरण एवं जल निकासी',
-        varieties_and_seed_quality: '3. किस्म चयन एवं बीज गुणवत्ता',
-        seed_treatment: '4. बीज उपचार',
-        seed_rate: '5. बीज दर',
-        sowing_time: '6. बिजाई का समय',
-        sowing_method: '7. बिजाई विधि, कतार दूरी एवं गहराई',
-        first_irrigation_and_emergence: '8. पहली सिंचाई एवं अंकुरण',
-        fertilizer_and_nutrition: '9. खाद एवं उर्वरक प्रबंधन',
-        weed_management: '10. खरपतवार नियंत्रण',
-        weeding_and_hoeing: '11. निराई एवं गुड़ाई',
-        irrigation_management: '12. सिंचाई प्रबंधन',
-        tillering_management: '13. कल्ला प्रबंधन',
-        diseases: '14. रोग प्रबंधन',
-        pests: '15. कीट प्रबंधन',
-        flowering_stage: '16. फूल अवस्था प्रबंधन',
-        grain_filling_stage: '17. दाना भराव प्रबंधन',
-        harvesting: '18. कटाई',
-        threshing_and_drying: '19. मड़ाई एवं सुखाई',
-        storage: '20. भंडारण',
-        yield_categories: '21. उत्पादन श्रेणियाँ'
-      },
-      en: {
-        soil_and_climate: '1. Soil & Climate',
-        land_preparation: '2. Land Preparation, Leveling & Drainage',
-        varieties_and_seed_quality: '3. Varieties & Seed Quality',
-        seed_treatment: '4. Seed Treatment',
-        seed_rate: '5. Seed Rate',
-        sowing_time: '6. Sowing Time',
-        sowing_method: '7. Sowing Method, Spacing & Depth',
-        first_irrigation_and_emergence: '8. First Irrigation & Emergence',
-        fertilizer_and_nutrition: '9. Fertilizer & Nutrition',
-        weed_management: '10. Weed Management',
-        weeding_and_hoeing: '11. Weeding & Hoeing',
-        irrigation_management: '12. Irrigation Management',
-        tillering_management: '13. Tillering Management',
-        diseases: '14. Diseases',
-        pests: '15. Pests',
-        flowering_stage: '16. Flowering Stage',
-        grain_filling_stage: '17. Grain Filling Stage',
-        harvesting: '18. Harvesting',
-        threshing_and_drying: '19. Threshing & Drying',
-        storage: '20. Storage',
-        yield_categories: '21. Yield Categories'
-      }
-    };
-
-    const SUB_MAP = {
-      hi: { bio_fungicide: 'जैविक/रासायनिक नोट', notes: 'मुख्य बातें', note: 'नोट' },
-      en: { bio_fungicide: 'Bio/Chemical Note', notes: 'Key Notes', note: 'Note' }
-    };
-
-    function t() { return UI_TEXT[STATE.lang] || UI_TEXT.hi; }
-    function pickField(item, key) {
-      if (STATE.lang === 'en' && item && item[key + '_en'] !== undefined) return item[key + '_en'];
-      return item ? item[key] : undefined;
-    }
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
-    function formatCellValue(val) {
-      const sub = SUB_MAP[STATE.lang] || SUB_MAP.hi;
-      if (Array.isArray(val)) {
-        return val.map(v => '<div class="sub-line">• ' + escapeHtml(typeof v === 'object' ? Object.values(v).filter(Boolean).join(' — ') : v) + '</div>').join('');
-      }
-      if (val && typeof val === 'object') {
-        return Object.entries(val)
-          .filter(([k]) => k !== 'treatments' && k !== 'items')
-          .map(([k, v]) => '<div class="sub-line"><strong>' + escapeHtml(sub[k] || k) + ':</strong> ' + escapeHtml(Array.isArray(v) ? v.join(' | ') : v) + '</div>')
-          .join('');
-      }
-      return '<div class="sub-line">' + escapeHtml(val) + '</div>';
     }
 
-    function applyStaticTranslations() {
-      const u = t();
-      document.documentElement.lang = STATE.lang;
-      document.getElementById('statusText').textContent = `${u.statusPrefix} • ${STATE.version}`;
-      document.getElementById('langBtn').textContent = u.toggleBtn;
-      document.getElementById('resetCacheBtn').textContent = u.resetBtn;
-      document.getElementById('searchInput').placeholder = u.searchPlaceholder;
-      document.querySelectorAll('#seasonChips .chip').forEach(btn => {
-        btn.textContent = u.seasons[btn.dataset.season] || btn.dataset.season;
+    function setSeason(s) {
+      currentSeason = s;
+      renderList();
+    }
+
+    function filterCrops() {
+      renderList();
+    }
+
+    function renderList() {
+      const q = (document.getElementById("search-input").value || "").trim().toLowerCase();
+      const box = document.getElementById("crop-list-box");
+      const list = allCrops.filter((c) => {
+        const okSeason = !currentSeason || (c.season || "").includes(currentSeason);
+        const okQuery = !q || (c.name || "").toLowerCase().includes(q) || (c.id || "").toLowerCase().includes(q);
+        return okSeason && okQuery;
       });
-      document.getElementById('navCrops').textContent = u.navCrops;
-      document.getElementById('navProtection').textContent = u.navProtection;
-      document.getElementById('navMandi').textContent = u.navMandi;
-      document.getElementById('closeDrawerBtn').textContent = u.closeBtn;
-      document.getElementById('closeSubDrawerBtn').textContent = u.backBtn;
-      document.getElementById('tab-protection').innerHTML = `<div class="info-card"><h3>${u.protTitle}</h3><p>${u.protBody}</p></div>`;
-      document.getElementById('tab-mandi').innerHTML = `<div class="info-card"><h3>${u.mandiTitle}</h3><p>${u.mandiBody}</p></div>`;
-    }
-
-    function renderCrops() {
-      const u = t();
-      const listEl = document.getElementById('cropList');
-      const q = STATE.query.trim().toLowerCase();
-      const filtered = STATE.crops.filter(item => {
-        const matchSeason = STATE.season === 'all' || item.season === STATE.season;
-        const hay = [item.name, item.name_en, item.summary, item.summary_en, item.type, item.season].join(' ').toLowerCase();
-        return matchSeason && (!q || hay.includes(q));
-      });
-      if (!filtered.length) {
-        listEl.innerHTML = `<div class="info-card">${u.noCrop}</div>`;
+      if (!list.length) {
+        box.innerHTML = "<p>कोई फ़सल नहीं मिली।</p>";
         return;
       }
-      listEl.innerHTML = filtered.map((item, idx) => `
-        <div class="card" data-idx="${idx}">
-          <div>
-            <div class="badges">
-              <span class="badge">${escapeHtml(item.type || u.cropBadge)}</span>
-              <span class="badge">${escapeHtml(u.seasons[item.season] || item.season || '')}</span>
-            </div>
-            <div class="title">${escapeHtml(pickField(item, 'name'))}</div>
-            <div class="summary">${escapeHtml(pickField(item, 'summary') || '')}</div>
-          </div>
-          <div class="arrow">›</div>
+      box.innerHTML = list.map((c) => `
+        <div class="card" onclick="openCropModal('${c.id}')">
+          <strong>${c.name || c.id}</strong>
+          <div style="font-size:13px;color:#556;">${c.category || ""} ${c.season ? "• " + c.season : ""}</div>
         </div>
-      `).join('');
-      listEl.querySelectorAll('.card').forEach(card => {
-        card.addEventListener('click', () => openDrawer(filtered[Number(card.dataset.idx)]));
-      });
+      `).join("");
     }
 
-    function openSubDrawer(title, detailVal) {
-      const u = t();
-      let html = '';
-      const listRows = (detailVal && typeof detailVal === 'object')
-        ? (Array.isArray(detailVal.treatments) ? detailVal.treatments : (Array.isArray(detailVal.items) ? detailVal.items : null))
-        : null;
-
-      if (listRows && listRows.length) {
-        const isVarietyTable = listRows.some(r => r && (r.variety !== undefined || r.duration_days !== undefined || r.yield_q_ha !== undefined));
-        html += isVarietyTable ? `
-          <div class="table-wrap"><table class="detail-table">
-            <thead><tr><th>${u.varCol}</th><th>${u.typeCol}</th><th>${u.durCol}</th><th>${u.yieldCol}</th><th>${u.regCol}</th><th>${u.suitCol}</th></tr></thead>
-            <tbody>${listRows.map(r => `
-              <tr>
-                <td class="key-col">${escapeHtml(r.variety || r.name || '')}</td>
-                <td>${escapeHtml(r.type || '')}</td><td>${escapeHtml(r.duration_days || '')}</td>
-                <td>${escapeHtml(r.yield_q_ha || '')}</td><td>${escapeHtml(r.region || '')}</td>
-                <td>${escapeHtml(r.suitability || '')}</td>
-              </tr>`).join('')}</tbody>
-          </table></div>` : `
-          <div class="table-wrap"><table class="detail-table">
-            <thead><tr><th>${u.catCol}</th><th>${u.techCol}</th><th>${u.doseCol}</th><th>${u.acreCol}</th><th>${u.compatCol}</th></tr></thead>
-            <tbody>${listRows.map(r => `
-              <tr>
-                <td class="key-col">${escapeHtml(r.category || r.type || '')}</td>
-                <td>${escapeHtml(r.technical || r.name || '')}</td><td>${escapeHtml(r.dose_per_kg || r.dose || '')}</td>
-                <td>${escapeHtml(r.dose_per_acre_note || r.status || '')}</td><td>${escapeHtml(r.compatibility || '')}</td>
-              </tr>`).join('')}</tbody>
-          </table></div>`;
-      }
-
-      html += `<div class="table-wrap" style="margin-top:12px;"><table class="detail-table">
-        <thead><tr><th>${u.subKeyCol}</th><th>${u.subValCol}</th></tr></thead>
-        <tbody><tr><td class="key-col">${escapeHtml(title)}</td><td>${formatCellValue(detailVal)}</td></tr></tbody>
-      </table></div>`;
-
-      document.getElementById('subDrawerTitle').textContent = title;
-      document.getElementById('subDrawerBody').innerHTML = html;
-      document.getElementById('subDrawer').classList.add('open');
-    }
-
-    function openDrawer(item) {
-      if (!item) return;
-      STATE.activeCrop = item;
-      const u = t();
-      const labels = LABEL_MAP[STATE.lang] || LABEL_MAP.hi;
-      document.getElementById('drawerBadges').innerHTML = `
-        <span class="badge">${escapeHtml(item.type || u.cropBadge)}</span>
-        <span class="badge">${escapeHtml(u.seasons[item.season] || item.season || '')}</span>
-      `;
-      document.getElementById('drawerTitle').textContent = pickField(item, 'name') || '';
-
-      const rows = [];
-      const scope = pickField(item, 'scope_note');
-      if (scope) rows.push({ key: null, label: u.scopeLabel, val: escapeHtml(scope), clickable: false });
-      const details = pickField(item, 'details');
-      if (details && typeof details === 'object') {
-        Object.entries(details).forEach(([k, v]) => {
-          rows.push({ key: k, label: labels[k] || k, val: formatCellValue(v), clickable: true });
-        });
-      }
-
-      let html = `<div class="hint-note">${u.rowHint}</div>`;
-      if (rows.length) {
-        html += `<div class="table-wrap"><table class="detail-table">
-          <thead><tr><th>${u.colKey}</th><th>${u.colVal}</th></tr></thead>
-          <tbody>${rows.map(r => `
-            <tr class="${r.clickable ? 'clickable-row' : ''}" ${r.key ? `data-key="${escapeHtml(r.key)}" data-label="${escapeHtml(r.label)}"` : ''}>
-              <td class="key-col">${escapeHtml(r.label)}${r.clickable ? '<span class="row-arrow">›</span>' : ''}</td>
-              <td>${r.val}</td>
-            </tr>`).join('')}</tbody>
-        </table></div>`;
-      }
-
-      const sources = pickField(item, 'sources');
-      if (Array.isArray(sources) && sources.length) {
-        html += `<div class="source-box"><strong>${u.sourceLabel}:</strong><ul>${sources.map(s => '<li>' + escapeHtml(s) + '</li>').join('')}</ul></div>`;
-      }
-      const disclaimer = pickField(item, 'disclaimer');
-      if (disclaimer) html += `<div class="disclaimer-box"><strong>${u.noteLabel}:</strong> ${escapeHtml(disclaimer)}</div>`;
-
-      document.getElementById('drawerBody').innerHTML = html;
-      document.querySelectorAll('#drawerBody tr.clickable-row').forEach(tr => {
-        tr.addEventListener('click', () => {
-          const k = tr.dataset.key;
-          if (k && details && details[k] !== undefined) openSubDrawer(tr.dataset.label, details[k]);
-        });
-      });
-
-      document.getElementById('backdrop').classList.add('open');
-      document.getElementById('drawer').classList.add('open');
-    }
-
-    function closeSubDrawer() { document.getElementById('subDrawer').classList.remove('open'); }
-    function closeDrawer() {
-      closeSubDrawer(); STATE.activeCrop = null;
-      document.getElementById('backdrop').classList.remove('open');
-      document.getElementById('drawer').classList.remove('open');
-    }
-
-    async function loadOneJson(url) {
-      try {
-        const res = await fetch(`${url}?v=${Date.now()}`, { cache: 'no-store' });
-        if (!res.ok) return [];
-        const data = await res.json();
-        return Array.isArray(data) ? data : (data.crops || []);
-      } catch (e) {
-        return [];
-      }
-    }
-
-    async function loadCrops() {
-      const u = t();
-      let files = ['./crops.json'];
-      try {
-        const idxRes = await fetch(`./crops-index.json?v=${Date.now()}`, { cache: 'no-store' });
-        if (idxRes.ok) {
-          const idxData = await idxRes.json();
-          if (idxData.version) STATE.version = 'v' + String(idxData.version).replace(/^v/i, '');
-          if (Array.isArray(idxData.files) && idxData.files.length) files = idxData.files;
-        }
-      } catch (e) {}
-
-      const lists = await Promise.all(files.map(loadOneJson));
-      const merged = [];
-      const seen = new Set();
-      lists.flat().forEach(item => {
-        const key = item.id || item.name;
-        if (key && !seen.has(key)) { seen.add(key); merged.push(item); }
-      });
-
-      STATE.crops = merged;
-      if (!merged.length) {
-        document.getElementById('cropList').innerHTML = `<div class="info-card">${u.loadError}</div>`;
-      }
-      applyStaticTranslations();
-      renderCrops();
-    }
-
-    document.getElementById('closeSubDrawerBtn').addEventListener('click', closeSubDrawer);
-    document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
-    document.getElementById('backdrop').addEventListener('click', () => {
-      if (document.getElementById('subDrawer').classList.contains('open')) closeSubDrawer();
-      else closeDrawer();
-    });
-    document.getElementById('searchInput').addEventListener('input', e => { STATE.query = e.target.value; renderCrops(); });
-    document.querySelectorAll('#seasonChips .chip').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('#seasonChips .chip').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        STATE.season = btn.dataset.season;
-        renderCrops();
-      });
-    });
-    document.querySelectorAll('.bottom-nav .nav-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.bottom-nav .nav-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        const tab = btn.dataset.tab;
-        document.getElementById('tab-crops').style.display = tab === 'crops' ? '' : 'none';
-        document.getElementById('tab-protection').style.display = tab === 'protection' ? '' : 'none';
-        document.getElementById('tab-mandi').style.display = tab === 'mandi' ? '' : 'none';
-      });
-    });
-    document.getElementById('langBtn').addEventListener('click', () => {
-      STATE.lang = STATE.lang === 'hi' ? 'en' : 'hi';
-      applyStaticTranslations(); renderCrops();
-      if (STATE.activeCrop && document.getElementById('drawer').classList.contains('open')) openDrawer(STATE.activeCrop);
-    });
-    document.getElementById('resetCacheBtn').addEventListener('click', async () => {
-      if ('caches' in window) {
-        const keys = await caches.keys();
-        await Promise.all(keys.map(k => caches.delete(k)));
-      }
-      if ('serviceWorker' in navigator) {
-        const regs = await navigator.serviceWorker.getRegistrations();
-        await Promise.all(regs.map(r => r.unregister()));
-      }
-      location.reload();
-    });
-
-    applyStaticTranslations();
-    loadCrops();
-  </script>
-</body>
-</html>
+    async function openCropModal(cropId) {
+      document.getElementById("crop-modal").classList.add
