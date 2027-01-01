@@ -62,10 +62,24 @@
     }
   };
 
-  function detectCropKey(text) {
-    if (text.includes("धान (Paddy)") || text.includes("Paddy")) return "rice";
-    if (text.includes("गेहूँ") || text.includes("Wheat")) return "wheat";
-    if (text.includes("चना") || text.includes("Chickpea")) return "chickpea";
+  function isCropDetailPage() {
+    const cards = document.querySelectorAll("a, button, [role='button'], .card, .crop-card");
+    let cardMatches = 0;
+    cards.forEach((el) => {
+      const t = (el.innerText || "").trim();
+      if (t.includes("धान (Paddy)") && t.includes("गेहूँ (Wheat)")) cardMatches++;
+    });
+    const bodyText = document.body ? document.body.innerText : "";
+    const hasSearchBar = bodyText.includes("फ़सल या किस्म खोजें");
+    const hasListDetail = bodyText.includes("किस्में • खाद • रोग/कीट");
+    if (cardMatches > 0 || (hasSearchBar && hasListDetail)) return false;
+
+    const headings = Array.from(document.querySelectorAll("h1, h2, h3, [data-testid='crop-title']"));
+    const headText = headings.map((h) => h.innerText || "").join(" ");
+    const combined = headText || bodyText;
+    if (combined.includes("धान (Paddy)")) return "rice";
+    if (combined.includes("गेहूँ (Wheat)") || combined.includes("गेहूँ")) return "wheat";
+    if (combined.includes("चना (Chickpea)") || combined.includes("चना")) return "chickpea";
     return null;
   }
 
@@ -90,8 +104,7 @@
   }
 
   function syncSheet() {
-    const bodyText = document.body ? document.body.innerText : "";
-    const key = detectCropKey(bodyText);
+    const key = isCropDetailPage();
     const existing = document.querySelector(".ko-sheet");
     if (!key) {
       if (existing) existing.remove();
