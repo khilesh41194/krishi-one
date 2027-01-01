@@ -1,8 +1,13 @@
-{
-  "crops": [
-    {
-      "name": "गेहूँ",
-      "file": "crops/wheat.json"
-    }
-  ]
-}
+[
+  {
+    "name": "गेहूँ",
+    "file": "crops/wheat.json"
+  },
+  {
+    "id": "wheat",
+    "name": "गेहूँ (Wheat)",
+    "category": "अनाज",
+    "season": "रबी",
+    "file": "crops/wheat.json"
+  }
+]
