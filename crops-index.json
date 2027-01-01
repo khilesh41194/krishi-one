@@ -1,7 +1,9 @@
 {
-  "version": "v30",
-  "files": [
-    "./crops.json",
-    "./crops/wheat.json"
+  "crops": [
+    {
+      "id": "wheat",
+      "name": "गेहूँ (Wheat)",
+      "file": "crops/wheat.json"
+    }
   ]
 }
