@@ -5,115 +5,132 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Krishi-one</title>
   <style>
-    body { font-family: system-ui, sans-serif; margin: 0; background: #f4f7f4; color: #162418; }
-    header { background: #1f5c34; color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
-    .controls { padding: 12px 16px; display: flex; gap: 8px; flex-wrap: wrap; }
-    input, button { padding: 9px 12px; border-radius: 8px; border: 1px solid #cbd5cb; font-size: 14px; }
-    button { background: #1f5c34; color: #fff; border: none; cursor: pointer; }
-    button.secondary { background: #e6efe8; color: #1f5c34; }
-    .grid { padding: 0 16px 24px; display: grid; gap: 10px; }
-    .card { background: #fff; border-radius: 12px; padding: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.08); cursor: pointer; }
-    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: none; align-items: flex-end; justify-content: center; }
+    body { font-family: system-ui, sans-serif; margin: 0; background: #eef3ee; color: #162418; }
+    header { background: #1f5c34; color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .sub { font-size: 12px; opacity: .9; }
+    .hdr-btns { display: flex; gap: 6px; }
+    button { padding: 8px 11px; border-radius: 8px; border: none; background: #1f5c34; color: #fff; font-size: 13px; cursor: pointer; }
+    button.sec { background: #e5efe7; color: #1f5c34; }
+    .controls { padding: 12px 14px; display: flex; gap: 8px; flex-wrap: wrap; }
+    input { flex: 1; min-width: 180px; padding: 10px 12px; border-radius: 10px; border: 1px solid #c7d3c8; font-size: 14px; background: #fff; }
+    .list { padding: 0 14px 28px; display: grid; gap: 10px; }
+    .card { background: #fff; border-radius: 14px; padding: 14px; border: 1px solid #dce5dc; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+    .tags { display: flex; gap: 6px; margin-bottom: 6px; }
+    .tag { font-size: 11px; background: #dff0e3; color: #1b5e20; padding: 2px 8px; border-radius: 999px; font-weight: 600; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: none; align-items: flex-end; justify-content: center; z-index: 50; }
     .modal-bg.open { display: flex; }
-    .modal { background: #fff; width: 100%; max-width: 720px; max-height: 85vh; overflow: auto; border-radius: 16px 16px 0 0; padding: 18px; }
-    .modal-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .modal { background: #fff; width: 100%; max-width: 720px; max-height: 85vh; overflow: auto; border-radius: 18px 18px 0 0; padding: 18px; }
+    .modal-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .hint { background: #edf6ee; color: #1f5c34; padding: 10px 12px; border-radius: 10px; margin: 12px 0; font-size: 13px; }
     h4 { margin: 14px 0 6px; color: #1f5c34; }
     ul { margin: 0 0 8px 18px; }
-    .err { background: #fff3f3; border: 1px solid #f0b4b4; color: #8a1c1c; padding: 12px; border-radius: 10px; }
   </style>
 </head>
 <body>
   <header>
-    <div><strong>Krishi-one</strong></div>
-    <button class="secondary" type="button" onclick="resetCache()">कैश रीसेट</button>
+    <div>
+      <strong style="font-size:18px;">Krishi-one</strong>
+      <div class="sub" id="status-sub">ऑफ़लाइन रेडी • v30</div>
+    </div>
+    <div class="hdr-btns">
+      <button class="sec" type="button" onclick="toggleLang()">EN</button>
+      <button class="sec" type="button" onclick="resetCache()">कैश रीसेट</button>
+    </div>
   </header>
 
   <div class="controls">
-    <input id="search-input" type="search" placeholder="फ़सल खोजें..." oninput="renderList()" style="flex:1;min-width:180px;" />
-    <button class="secondary" type="button" onclick="setSeason('')">सभी</button>
-    <button class="secondary" type="button" onclick="setSeason('खरीफ़')">खरीफ़</button>
-    <button class="secondary" type="button" onclick="setSeason('रबी')">रबी</button>
-    <button class="secondary" type="button" onclick="setSeason('ज़ायद')">ज़ायद</button>
+    <input id="q" type="search" placeholder="फ़सल या किस्म खोजें (धान, गेहूँ, चना, मूँग...)" oninput="render()" />
+    <button class="sec" type="button" onclick="setSeason('')">सभी</button>
+    <button class="sec" type="button" onclick="setSeason('खरीफ़')">खरीफ़</button>
+    <button class="sec" type="button" onclick="setSeason('रबी')">रबी</button>
+    <button class="sec" type="button" onclick="setSeason('ज़ायद')">ज़ायद</button>
   </div>
 
-  <div id="crop-list-box" class="grid"></div>
+  <div id="list" class="list"></div>
 
-  <div id="crop-modal" class="modal-bg" onclick="if(event.target===this)closeModal()">
+  <div id="modal-bg" class="modal-bg" onclick="if(event.target===this)closeModal()">
     <div class="modal">
       <div class="modal-top">
-        <strong id="modal-title">फ़सल</strong>
-        <button class="secondary" type="button" onclick="closeModal()">बंद करें</button>
+        <div>
+          <div class="tags" id="m-tags"></div>
+          <h3 id="m-title" style="margin:0;"></h3>
+        </div>
+        <button class="sec" type="button" onclick="closeModal()">बंद करें</button>
       </div>
-      <div id="crop-details-box" style="margin-top:12px;"></div>
+      <div class="hint">किस्म, बीज उपचार, खाद, रोग या कीट पर क्लिक करके पूरी लिस्ट देखें।</div>
+      <div id="m-body"></div>
     </div>
   </div>
 
   <script>
-    let allCrops = [];
-    let currentSeason = "";
+    const FALLBACK = [
+      { id: "wheat", name: "गेहूँ (Wheat)", category: "अनाज", season: "रबी", desc: "मुख्य रबी अनाज" },
+      { id: "barley", name: "जौ (Barley)", category: "अनाज", season: "रबी", desc: "रबी अनाज" },
+      { id: "chickpea", name: "चना (Chickpea)", category: "दलहन", season: "रबी", desc: "रबी दलहन" },
+      { id: "rice", name: "धान (Rice)", category: "अनाज", season: "खरीफ़", desc: "मुख्य खरीफ़ अनाज" },
+      { id: "mustard", name: "सरसों (Mustard)", category: "तिलहन", season: "रबी", desc: "रबी तिलहन" }
+    ];
 
-    async function fetchJson(url) {
-      const res = await fetch(`${url}${url.includes("?") ? "&" : "?"}v=${Date.now()}`, { cache: "no-store" });
-      if (!res.ok) throw new Error(`HTTP ${res.status} (${url})`);
-      return res.json();
-    }
+    let crops = FALLBACK.slice();
+    let season = "";
+    let lang = "hi";
 
-    async function loadIndex() {
-      const box = document.getElementById("crop-list-box");
-      box.innerHTML = "लोड हो रहा है...";
-      const candidates = ["./crops-index.json", "./crops/index.json"];
-      for (const url of candidates) {
-        try {
-          const data = await fetchJson(url);
-          const list = Array.isArray(data) ? data : (data.crops || data.items || []);
-          if (Array.isArray(list) && list.length) {
-            allCrops = list.map((x) => typeof x === "string" ? { id: x, name: x } : x);
-            renderList();
-            return;
-          }
-        } catch {}
-      }
-      box.innerHTML = `<div class="err"><strong>crops-index.json नहीं मिला या खाली है।</strong><br>GitHub Actions में बॉट रन करके <code>crops-index.json</code> बनाओ।</div>`;
-    }
-
-    function setSeason(s) {
-      currentSeason = s;
-      renderList();
-    }
-
-    function renderList() {
-      const q = (document.getElementById("search-input").value || "").trim().toLowerCase();
-      const box = document.getElementById("crop-list-box");
-      const list = allCrops.filter((c) => {
-        const okSeason = !currentSeason || (c.season || "").includes(currentSeason);
-        const okQuery = !q || (c.name || "").toLowerCase().includes(q) || (c.id || "").toLowerCase().includes(q);
-        return okSeason && okQuery;
-      });
-      if (!list.length) {
-        box.innerHTML = "<p>कोई फ़सल नहीं मिली।</p>";
-        return;
-      }
-      box.innerHTML = list.map((c) => {
-        const id = c.id || c.slug || (c.file || "").replace(/^crops\/|\.json$/g, "");
-        return `
-          <div class="card" onclick="openCropModal('${id}', '${(c.file || "").replace(/'/g, "")}')">
-            <strong>${c.name || id}</strong>
-            <div style="font-size:13px;color:#556;">${c.category || ""} ${c.season ? "• " + c.season : ""}</div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    async function openCropModal(cropId, customFile = "") {
-      document.getElementById("crop-modal").classList.add("open");
-      document.getElementById("modal-title").textContent = cropId;
-      const box = document.getElementById("crop-details-box");
-      box.innerHTML = "लोड हो रहा है...";
+    async function init() {
       try {
-        const path = customFile ? `./${customFile.replace(/^\.\//, "")}` : `./crops/${cropId}.json`;
-        const d = await fetchJson(path);
-        document.getElementById("modal-title").textContent = d.name || cropId;
+        const r = await fetch(`./crops-index.json?v=${Date.now()}`, { cache: "no-store" });
+        if (r.ok) {
+          const j = await r.json();
+          const arr = Array.isArray(j) ? j : (j.crops || []);
+          if (arr.length) {
+            const map = new Map();
+            [...FALLBACK, ...arr].forEach(c => {
+              const id = c.id || (c.file || "").replace(/^crops\/|\.json$/g, "");
+              if (id) map.set(id, { ...map.get(id), ...c, id });
+            });
+            crops = Array.from(map.values());
+          }
+        }
+      } catch {}
+      render();
+    }
 
+    function setSeason(s) { season = s; render(); }
+    function toggleLang() { lang = lang === "hi" ? "en" : "hi"; render(); }
+
+    function render() {
+      const q = (document.getElementById("q").value || "").trim().toLowerCase();
+      const box = document.getElementById("list");
+      const rows = crops.filter(c => {
+        const okS = !season || (c.season || "").includes(season);
+        const okQ = !q || (c.name || "").toLowerCase().includes(q) || (c.id || "").toLowerCase().includes(q);
+        return okS && okQ;
+      });
+      box.innerHTML = rows.map(c => `
+        <div class="card" onclick="openCrop('${c.id}')">
+          <div>
+            <div class="tags">
+              ${c.category ? `<span class="tag">${c.category}</span>` : ""}
+              ${c.season ? `<span class="tag">${c.season}</span>` : ""}
+            </div>
+            <strong style="font-size:17px;">${c.name || c.id}</strong>
+            <div style="font-size:13px;color:#556;margin-top:2px;">${c.desc || ""}</div>
+          </div>
+          <span style="font-size:20px;color:#556;">&rsaquo;</span>
+        </div>
+      `).join("");
+    }
+
+    async function openCrop(id) {
+      const item = crops.find(c => c.id === id) || { id, name: id };
+      document.getElementById("modal-bg").classList.add("open");
+      document.getElementById("m-title").textContent = item.name || id;
+      document.getElementById("m-tags").innerHTML = [item.category, item.season].filter(Boolean).map(t => `<span class="tag">${t}</span>`).join("");
+      const body = document.getElementById("m-body");
+      body.innerHTML = "लोड हो रहा है...";
+      try {
+        const r = await fetch(`./crops/${id}.json?v=${Date.now()}`, { cache: "no-store" });
+        if (!r.ok) throw new Error("not found");
+        const d = await r.json();
         const blocks = [
           ["किस्में", d.varieties],
           ["बीज उपचार", d.seedTreatment],
@@ -122,37 +139,33 @@
           ["कीट", d.pests],
         ];
         let html = "";
-        for (const [title, arr] of blocks) {
+        for (const [t, arr] of blocks) {
           if (Array.isArray(arr) && arr.length) {
-            html += `<h4>${title}</h4><ul>` + arr.map((x) => `<li>${typeof x === "string" ? x : JSON.stringify(x)}</li>`).join("") + `</ul>`;
+            html += `<h4>${t}</h4><ul>` + arr.map(x => `<li>${typeof x === "string" ? x : (x.name || JSON.stringify(x))}</li>`).join("") + `</ul>`;
           }
         }
         if (Array.isArray(d.sections)) {
           for (const s of d.sections) {
             if (Array.isArray(s.items) && s.items.length) {
-              html += `<h4>${s.title || "जानकारी"}</h4><ul>` + s.items.map((x) => `<li>${typeof x === "string" ? x : JSON.stringify(x)}</li>`).join("") + `</ul>`;
+              html += `<h4>${s.title || "जानकारी"}</h4><ul>` + s.items.map(x => `<li>${typeof x === "string" ? x : JSON.stringify(x)}</li>`).join("") + `</ul>`;
             }
           }
         }
-        box.innerHTML = html || "<p>इस फ़सल का JSON डेटा खाली है।</p>";
-      } catch (e) {
-        box.innerHTML = `<div class="err">डेटा लोड नहीं हो सका: ${e.message}</div>`;
+        body.innerHTML = html || "<p>इस फ़सल का JSON डेटा खाली है।</p>";
+      } catch {
+        body.innerHTML = "<p>डेटा फ़ाइल अभी नहीं मिली। Bot रन पूरा होने दें।</p>";
       }
     }
 
-    function closeModal() {
-      document.getElementById("crop-modal").classList.remove("open");
-    }
-
+    function closeModal() { document.getElementById("modal-bg").classList.remove("open"); }
     async function resetCache() {
       if ("caches" in window) {
         const keys = await caches.keys();
-        await Promise.all(keys.map((k) => caches.delete(k)));
+        await Promise.all(keys.map(k => caches.delete(k)));
       }
       location.reload();
     }
-
-    loadIndex();
+    init();
   </script>
 </body>
 </html>
