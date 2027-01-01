@@ -1,68 +1,87 @@
 (() => {
   const CSS = `
-    .ko-sheet{background:#fff;border-radius:10px;padding:14px;color:#0f172a;font-family:system-ui,sans-serif;margin-top:12px}
+    .ko-sheet{background:#fff;border:2px solid #1e3a8a;border-radius:10px;padding:14px;margin:12px;color:#0f172a;font-family:system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.08)}
     .ko-hdr{text-align:center;border-bottom:2px solid #1e3a8a;padding-bottom:8px;margin-bottom:10px}
-    .ko-hdr h2{margin:0;font-size:19px}
-    .ko-hdr p{margin:4px 0 0;font-size:13px;color:#475569}
-    .ko-note{background:#fef9c3;border-left:4px solid #ca8a04;padding:10px;font-size:13px;margin-bottom:14px}
-    .ko-sec{font-size:16px;color:#1e3a8a;margin:16px 0 8px}
-    .ko-wrap{overflow-x:auto;margin-bottom:12px}
-    .ko-tbl{width:100%;border-collapse:collapse;min-width:600px;font-size:13px}
-    .ko-tbl th{background:#1e3a8a;color:#fff;padding:8px;border:1px solid #cbd5e1;text-align:left}
-    .ko-tbl td{padding:8px;border:1px solid #cbd5e1;vertical-align:top}
+    .ko-hdr h2{margin:0;font-size:19px;color:#1e3a8a}
+    .ko-hdr p{margin:4px 0 0;font-size:12.5px;color:#475569}
+    .ko-note{background:#fef9c3;border-left:4px solid #ca8a04;padding:9px 10px;font-size:12.5px;margin-bottom:12px}
+    .ko-sec{font-size:15px;color:#1e3a8a;margin:14px 0 6px}
+    .ko-wrap{overflow-x:auto;margin-bottom:10px}
+    .ko-tbl{width:100%;border-collapse:collapse;min-width:560px;font-size:12.5px}
+    .ko-tbl th{background:#1e3a8a;color:#fff;padding:7px 8px;border:1px solid #cbd5e1;text-align:left}
+    .ko-tbl td{padding:7px 8px;border:1px solid #cbd5e1;vertical-align:top}
     .ko-tbl tr:nth-child(even) td{background:#f8fafc}
   `;
-  const style = document.createElement("style");
-  style.textContent = CSS;
-  document.head.appendChild(style);
+  if (!document.getElementById("ko-guide-style")) {
+    const st = document.createElement("style");
+    st.id = "ko-guide-style";
+    st.textContent = CSS;
+    document.head.appendChild(st);
+  }
 
-  const RICE_SECTIONS = [
-    { t: "1. खेत की तैयारी और जुताई", r: [
-      ["1","खेत की सफाई","पिछली फसल के अवशेष, खरपतवार और अनावश्यक पौधों को हटाएँ।","मानसून से पहले"],
-      ["2","पहली जुताई","मिट्टी पलटने वाले हल से जुताई करें।","मानसून से पहले, नमी में"],
-      ["3","दूसरी जुताई","कल्टीवेटर से ढेले तोड़ें और मिट्टी भुरभुरी बनाएँ।","पहली जुताई के बाद"],
-      ["4","तीसरी जुताई","कल्टीवेटर या हैरो से जुताई करें।","बुवाई से पहले"],
-      ["5","खेत समतलीकरण","लेजर लैंड लेवलर से खेत समतल करें।","अंतिम जुताई के बाद"],
-      ["6","मेड़बंदी","मजबूत मेड़ और जल निकासी द्वार बनाएँ।","बुवाई से पहले"],
-      ["7","अंतिम खेत तैयारी","सीड ड्रिल या रोपाई के लिए बीज-बेड तैयार करें।","बुवाई से ठीक पहले"]
-    ]},
-    { t: "2. बीज का चयन और बीज उपचार", r: [
-      ["1","किस्म का चयन","क्षेत्र की जलवायु, मिट्टी और अवधि के अनुसार किस्म चुनें।","बुवाई से 1-2 महीने पहले"],
-      ["2","प्रमाणित बीज","प्रमाणित स्रोत से शुद्ध, स्वस्थ बीज लें।","बुवाई से पहले"],
-      ["3","बीज की सफाई","टूटे, हल्के और रोगग्रस्त बीज अलग करें।","उपचार से पहले"],
-      ["4","नमक घोल उपचार","17% नमक घोल से स्वस्थ बीज अलग करें।","बुवाई से पहले"],
-      ["5","बीज धुलाई","साफ पानी से 2-3 बार धोएँ।","उपचार के तुरंत बाद"],
-      ["6","बीज उपचार","अनुशंसित फफूंदनाशक या जैविक उपचार करें।","बुवाई से पहले"],
-      ["7","अंकुरण परीक्षण","कम अंकुरण वाला बीज न लें।","बुवाई से 7-10 दिन पहले"]
-    ]},
-    { t: "3. धान की बुवाई एवं रोपाई", r: [
-      ["1","बुवाई का समय","मानसून, तापमान और नमी के अनुसार तय करें।","क्षेत्रीय मानसून के अनुसार"],
-      ["2","सूखी बुवाई","सीड ड्रिल से कतारों में बुवाई करें।","मानसून से पहले/शुरुआत में"],
-      ["3","गीली बुवाई","ड्रम सीडर से कतारों में बोएँ।","पडलिंग के बाद"],
-      ["4","बीज की गहराई","सूखी सीधी बुवाई में लगभग 2-3 सेमी।","बुवाई के समय"],
-      ["5","नर्सरी बीज दर","मोटा दाना 50, पतला दाना 40 किग्रा/हेक्टेयर (संदर्भ)।","नर्सरी बुवाई के समय"],
-      ["6","पौध की उम्र","लगभग 20-30 दिन की स्वस्थ पौध।","रोपाई के समय"],
-      ["7","रोपाई की दूरी","20x15 सेमी (तकनीकी संदर्भ)।","रोपाई के समय"]
-    ]},
-    { t: "4. खाद एवं उर्वरक प्रबंधन", r: [
-      ["1","मिट्टी परीक्षण","सूक्ष्म पोषक तत्वों की आवश्यकता तय करें।","बुवाई से पहले"],
-      ["2","जैविक खाद","सड़ी गोबर खाद या कम्पोस्ट दें।","खेत तैयारी के समय"],
-      ["3","फास्फोरस व पोटाश","मिट्टी परीक्षण के अनुसार बेसल दें।","बुवाई/रोपाई के समय"],
-      ["4","नाइट्रोजन","किस्तों में दें।","फसल चक्र में"],
-      ["5","जिंक","कमी की पुष्टि पर जिंक सल्फेट दें।","कमी के अनुसार"]
-    ]}
-  ];
+  const CROPS = {
+    rice: {
+      title: "धान (Paddy) की वैज्ञानिक खेती - संपूर्ण गाइड",
+      sections: [
+        { t: "1. खेत की तैयारी और जुताई", r: [
+          ["1","खेत की सफाई","पिछली फसल के अवशेष व खरपतवार हटाएँ।","मानसून से पहले"],
+          ["2","पहली जुताई","मिट्टी पलटने वाले हल से जुताई करें।","मानसून से पहले, नमी में"],
+          ["3","दूसरी जुताई","कल्टीवेटर से ढेले तोड़ें व मिट्टी भुरभुरी करें।","पहली जुताई के बाद"],
+          ["4","समतलीकरण व मेड़बंदी","लेजर लेवलर से समतल करें व मेड़/निकासी बनाएँ।","बुवाई से पहले"]
+        ]},
+        { t: "2. बीज, बुवाई और खाद", r: [
+          ["1","बीज उपचार","प्रमाणित बीज, 17% नमक घोल व अनुशंसित उपचार।","बुवाई से पहले"],
+          ["2","बुवाई / रोपाई","सीड ड्रिल या 20-30 दिन की पौध (20x15 सेमी)।","मौसम के अनुसार"],
+          ["3","खाद प्रबंधन","मिट्टी परीक्षण अनुसार बेसल + किस्तों में नत्रजन।","फसल चक्र में"]
+        ]}
+      ]
+    },
+    wheat: {
+      title: "गेहूँ (Wheat) की वैज्ञानिक खेती - संपूर्ण गाइड",
+      sections: [
+        { t: "1. खेत की तैयारी और बुवाई", r: [
+          ["1","खेत तैयारी","पलेवा के बाद 2-3 जुताई कर पाटा चलाएँ।","बुवाई से पहले"],
+          ["2","बीज उपचार","प्रमाणित बीज को अनुशंसित फफूंदनाशक से उपचारित करें।","बुवाई से पहले"],
+          ["3","कतार बुवाई","सीड ड्रिल से 18-20 सेमी कतार दूरी पर बोएँ।","नवंबर-दिसंबर (अनुकूल समय)"]
+        ]},
+        { t: "2. सिंचाई और पोषण", r: [
+          ["1","बेसल खाद","मिट्टी परीक्षण अनुसार डीएपी/एनपीके व पोटाश दें।","बुवाई के समय"],
+          ["2","CRI सिंचाई","बुवाई के 20-21 दिन बाद पहली सिंचाई करें।","20-21 DAS"]
+        ]}
+      ]
+    },
+    chickpea: {
+      title: "चना (Chickpea) की वैज्ञानिक खेती - संपूर्ण गाइड",
+      sections: [
+        { t: "1. खेत तैयारी और बीज", r: [
+          ["1","जल निकासी","भारी मिट्टी में अतिरिक्त पानी निकलने की व्यवस्था रखें।","बुवाई से पहले"],
+          ["2","बीज उपचार","राइजोबियम व ट्राइकोडर्मा/फफूंदनाशक से उपचार करें।","बुवाई से पहले"],
+          ["3","बुवाई","30 सेमी कतार दूरी व उचित नमी में बुवाई करें।","रबी मौसम में"]
+        ]}
+      ]
+    }
+  };
 
-  function buildSheet(title, subtitle, note, sections) {
+  function detectCropKey(text) {
+    if (text.includes("धान (Paddy)") || text.includes("Paddy")) return "rice";
+    if (text.includes("गेहूँ") || text.includes("Wheat")) return "wheat";
+    if (text.includes("चना") || text.includes("Chickpea")) return "chickpea";
+    return null;
+  }
+
+  function buildSheet(data) {
     const div = document.createElement("div");
     div.className = "ko-sheet";
     div.innerHTML = `
-      <div class="ko-hdr"><h2>${title}</h2><p>${subtitle}</p></div>
-      <div class="ko-note">${note}</div>
-      ${sections.map(s => `
+      <div class="ko-hdr">
+        <h2>${data.title}</h2>
+        <p>भारत-स्तरीय सामान्य मार्गदर्शिका | सरकारी एवं कृषि विश्वविद्यालय स्रोतों पर आधारित</p>
+      </div>
+      <div class="ko-note">महत्त्वपूर्ण: स्थानीय कृषि विश्वविद्यालय/विभाग की नवीनतम अनुशंसा को प्राथमिकता दें।</div>
+      ${data.sections.map(s => `
         <h3 class="ko-sec">${s.t}</h3>
         <div class="ko-wrap"><table class="ko-tbl">
-          <thead><tr><th>क्रम</th><th>कृषि कार्य</th><th>सरकारी वैज्ञानिक विधि</th><th>समय</th></tr></thead>
+          <thead><tr><th>क्रम</th><th>कृषि कार्य</th><th>वैज्ञानिक विधि</th><th>समय</th></tr></thead>
           <tbody>${s.r.map(row => `<tr>${row.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody>
         </table></div>
       `).join("")}
@@ -70,21 +89,22 @@
     return div;
   }
 
-  function mountIfRice() {
-    if (document.querySelector(".ko-sheet")) return;
-    const text = document.body ? document.body.innerText : "";
-    if (!text.includes("धान (Paddy)")) return;
-    const sheet = buildSheet(
-      "धान की वैज्ञानिक खेती - संपूर्ण गाइड",
-      "भारत-स्तरीय सामान्य मार्गदर्शिका | सरकारी एवं कृषि विश्वविद्यालय स्रोतों पर आधारित",
-      "महत्त्वपूर्ण: यह सामान्य मार्गदर्शिका है। स्थानीय कृषि विश्वविद्यालय/विभाग की नवीनतम अनुशंसा को प्राथमिकता दें।",
-      RICE_SECTIONS
-    );
-    const main = document.querySelector("main") || document.body;
-    main.appendChild(sheet);
+  function syncSheet() {
+    const bodyText = document.body ? document.body.innerText : "";
+    const key = detectCropKey(bodyText);
+    const existing = document.querySelector(".ko-sheet");
+    if (!key) {
+      if (existing) existing.remove();
+      return;
+    }
+    if (existing && existing.dataset.cropKey === key) return;
+    if (existing) existing.remove();
+    const sheet = buildSheet(CROPS[key]);
+    sheet.dataset.cropKey = key;
+    const host = document.querySelector("main") || document.body;
+    host.prepend(sheet);
   }
 
-  window.addEventListener("load", () => setTimeout(mountIfRice, 400));
-  const obs = new MutationObserver(() => mountIfRice());
-  obs.observe(document.documentElement, { childList: true, subtree: true });
+  setInterval(syncSheet, 700);
+  window.addEventListener("load", syncSheet);
 })();
