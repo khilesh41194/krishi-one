@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Add guide-view.js to index.html
+      - name: Ensure guide-view.js is loaded in index.html
         run: |
           node -e '
             const fs = require("fs");
@@ -18,12 +18,15 @@ jobs:
             let html = fs.readFileSync(file, "utf8");
             const tag = "<script src=\"./guide-view.js\"></script>";
             if (!html.includes("guide-view.js")) {
-              if (html.includes("</body>")) {
-                html = html.replace("</body>", tag + "\n</body>");
+              if (/<\/body>/i.test(html)) {
+                html = html.replace(/<\/body>/i, tag + "\n</body>");
               } else {
                 html += "\n" + tag + "\n";
               }
               fs.writeFileSync(file, html, "utf8");
+              console.log("UPDATED index.html");
+            } else {
+              console.log("ALREADY PRESENT");
             }
           '
       - name: Commit change
