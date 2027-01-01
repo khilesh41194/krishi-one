@@ -1,20 +1,27 @@
 (() => {
   const CSS = `
-    .ko-sheet{background:#fff;border:2px solid #1e3a8a;border-radius:10px;padding:12px;margin:0 0 14px;color:#0f172a;font-family:system-ui,sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.08)}
-    .ko-hdr{text-align:center;border-bottom:2px solid #1e3a8a;padding-bottom:6px;margin-bottom:8px}
-    .ko-hdr h2{margin:0;font-size:17px;color:#1e3a8a}
-    .ko-hdr p{margin:3px 0 0;font-size:12px;color:#475569}
-    .ko-note{background:#fef9c3;border-left:4px solid #ca8a04;padding:8px 10px;font-size:12px;margin-bottom:10px}
-    .ko-sec{font-size:14px;color:#1e3a8a;margin:12px 0 6px}
-    .ko-wrap{overflow-x:auto;margin-bottom:8px}
-    .ko-tbl{width:100%;border-collapse:collapse;min-width:520px;font-size:12px}
-    .ko-tbl th{background:#1e3a8a;color:#fff;padding:6px 8px;border:1px solid #cbd5e1;text-align:left}
-    .ko-tbl td{padding:6px 8px;border:1px solid #cbd5e1;vertical-align:top}
+    #ko-page-view{position:fixed;inset:0;z-index:999999;background:#f8fafc;overflow-y:auto;padding:14px;color:#0f172a;font-family:system-ui,sans-serif}
+    #ko-topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#1e3a8a;color:#fff;padding:10px 14px;border-radius:10px;margin-bottom:14px;position:sticky;top:0;z-index:5}
+    #ko-back-btn{background:#fff;color:#1e3a8a;border:0;border-radius:8px;padding:7px 12px;font-weight:700;font-size:13px;cursor:pointer}
+    #ko-page-title{font-size:16px;font-weight:700;margin:0}
+    .ko-sheet{background:#fff;border:2px solid #1e3a8a;border-radius:10px;padding:14px;margin-bottom:14px;box-shadow:0 4px 12px rgba(0,0,0,.06)}
+    .ko-hdr{text-align:center;border-bottom:2px solid #1e3a8a;padding-bottom:8px;margin-bottom:10px}
+    .ko-hdr h2{margin:0;font-size:19px;color:#1e3a8a}
+    .ko-hdr p{margin:4px 0 0;font-size:12.5px;color:#475569}
+    .ko-note{background:#fef9c3;border-left:4px solid #ca8a04;padding:9px 10px;font-size:12.5px;margin-bottom:12px}
+    .ko-sec{font-size:15px;color:#1e3a8a;margin:14px 0 6px}
+    .ko-wrap{overflow-x:auto;margin-bottom:10px}
+    .ko-tbl{width:100%;border-collapse:collapse;min-width:560px;font-size:12.5px}
+    .ko-tbl th{background:#1e3a8a;color:#fff;padding:7px 8px;border:1px solid #cbd5e1;text-align:left}
+    .ko-tbl td{padding:7px 8px;border:1px solid #cbd5e1;vertical-align:top}
     .ko-tbl tr:nth-child(even) td{background:#f8fafc}
+    #ko-raw-details{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:14px;line-height:1.55;font-size:14px}
+    #ko-raw-details h3,#ko-raw-details h4{color:#1e3a8a;margin:12px 0 6px}
+    #ko-raw-details ul{margin:6px 0 12px 18px}
   `;
-  if (!document.getElementById("ko-guide-style")) {
+  if (!document.getElementById("ko-page-style")) {
     const st = document.createElement("style");
-    st.id = "ko-guide-style";
+    st.id = "ko-page-style";
     st.textContent = CSS;
     document.head.appendChild(st);
   }
@@ -62,75 +69,121 @@
     }
   };
 
-  function findOpenModal() {
-    const all = Array.from(document.querySelectorAll("div, section, dialog, aside"));
-    for (const el of all) {
-      if (el.classList.contains("ko-sheet") || el.closest(".ko-sheet")) continue;
-      const txt = el.innerText || "";
-      if (!txt.includes("बंद करें")) continue;
-      const rect = el.getBoundingClientRect();
-      const style = getComputedStyle(el);
-      const isPopup =
-        rect.width > 240 &&
-        rect.height > 240 &&
-        rect.height < window.innerHeight * 0.98 &&
-        style.display !== "none" &&
-        style.visibility !== "hidden" &&
-        (style.position === "fixed" || style.position === "absolute" || el.tagName === "DIALOG");
-      if (isPopup) return el;
-    }
-    return null;
-  }
+  let manualClosed = false;
+  let lastOpenedKey = null;
 
-  function detectCropKey(text) {
+  function detectKey(text) {
     if (text.includes("धान (Paddy)") || text.includes("Paddy")) return "rice";
     if (text.includes("गेहूँ") || text.includes("Wheat")) return "wheat";
     if (text.includes("चना") || text.includes("Chickpea")) return "chickpea";
     return null;
   }
 
-  function buildSheet(data) {
-    const div = document.createElement("div");
-    div.className = "ko-sheet";
-    div.innerHTML = `
-      <div class="ko-hdr">
-        <h2>${data.title}</h2>
-        <p>भारत-स्तरीय सामान्य मार्गदर्शिका | सरकारी एवं कृषि विश्वविद्यालय स्रोतों पर आधारित</p>
-      </div>
-      <div class="ko-note">महत्त्वपूर्ण: स्थानीय कृषि विश्वविद्यालय/विभाग की नवीनतम अनुशंसा को प्राथमिकता दें।</div>
-      ${data.sections.map(s => `
-        <h3 class="ko-sec">${s.t}</h3>
-        <div class="ko-wrap"><table class="ko-tbl">
-          <thead><tr><th>क्रम</th><th>कृषि कार्य</th><th>वैज्ञानिक विधि</th><th>समय</th></tr></thead>
-          <tbody>${s.r.map(row => `<tr>${row.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody>
-        </table></div>
-      `).join("")}
-    `;
-    return div;
-  }
-
-  function syncSheet() {
-    document.querySelectorAll(".ko-sheet").forEach((el) => {
-      const parent = el.parentElement;
-      const modal = findOpenModal();
-      if (!modal || parent !== modal) el.remove();
+  function findCloseButton() {
+    const els = Array.from(document.querySelectorAll("button, a, div, span"));
+    return els.find((el) => {
+      if (el.closest("#ko-page-view")) return false;
+      const t = (el.textContent || "").trim();
+      const r = el.getBoundingClientRect();
+      return (t === "बंद करें" || t === "Close") && r.width > 0 && r.height > 0;
     });
-
-    const modal = findOpenModal();
-    if (!modal) return;
-
-    const key = detectCropKey(modal.innerText || "");
-    if (!key) return;
-
-    const existing = modal.querySelector(".ko-sheet");
-    if (existing && existing.dataset.cropKey === key) return;
-    if (existing) existing.remove();
-
-    const sheet = buildSheet(CROPS[key]);
-    sheet.dataset.cropKey = key;
-    modal.prepend(sheet);
   }
 
-  setInterval(syncSheet, 500);
-  window.addEventListener("load", syncSheet);
+  function findModalContainer(closeBtn) {
+    let node = closeBtn.parentElement;
+    let best = null;
+    while (node && node !== document.body) {
+      const r = node.getBoundingClientRect();
+      const s = getComputedStyle(node);
+      if (r.width >= 260 && r.height >= 220) best = node;
+      if (s.position === "fixed" || node.tagName === "DIALOG") break;
+      node = node.parentElement;
+    }
+    return best || closeBtn.parentElement;
+  }
+
+  function cloneCleanDetails(modal) {
+    const clone = modal.cloneNode(true);
+    clone.querySelectorAll("button").forEach((b) => {
+      const t = (b.textContent || "").trim();
+      if (t === "बंद करें" || t === "Close") b.remove();
+    });
+    return clone.innerHTML;
+  }
+
+  function buildSheetHTML(data) {
+    return `
+      <div class="ko-sheet">
+        <div class="ko-hdr">
+          <h2>${data.title}</h2>
+          <p>भारत-स्तरीय सामान्य मार्गदर्शिका | सरकारी एवं कृषि विश्वविद्यालय स्रोतों पर आधारित</p>
+        </div>
+        <div class="ko-note">महत्त्वपूर्ण: स्थानीय कृषि विश्वविद्यालय/विभाग की नवीनतम अनुशंसा को प्राथमिकता दें।</div>
+        ${data.sections.map(s => `
+          <h3 class="ko-sec">${s.t}</h3>
+          <div class="ko-wrap"><table class="ko-tbl">
+            <thead><tr><th>क्रम</th><th>कृषि कार्य</th><th>वैज्ञानिक विधि</th><th>समय</th></tr></thead>
+            <tbody>${s.r.map(row => `<tr>${row.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody>
+          </table></div>
+        `).join("")}
+      </div>
+    `;
+  }
+
+  function closeFullPage() {
+    const closeBtn = findCloseButton();
+    if (closeBtn) closeBtn.click();
+    const view = document.getElementById("ko-page-view");
+    if (view) view.remove();
+    manualClosed = true;
+    lastOpenedKey = null;
+  }
+
+  function openFullPage(key, modal) {
+    let view = document.getElementById("ko-page-view");
+    if (!view) {
+      view = document.createElement("div");
+      view.id = "ko-page-view";
+      document.body.appendChild(view);
+    }
+    const data = CROPS[key] || {
+      title: "फ़सल मार्गदर्शिका",
+      sections: []
+    };
+    const detailsHtml = cloneCleanDetails(modal);
+    view.innerHTML = `
+      <div id="ko-topbar">
+        <button id="ko-back-btn" type="button">← वापस फ़सलों पर</button>
+        <p id="ko-page-title">${data.title}</p>
+      </div>
+      ${data.sections.length ? buildSheetHTML(data) : ""}
+      <div id="ko-raw-details">${detailsHtml}</div>
+    `;
+    view.dataset.cropKey = key;
+    document.getElementById("ko-back-btn").onclick = closeFullPage;
+  }
+
+  function syncPageView() {
+    const closeBtn = findCloseButton();
+    if (!closeBtn) {
+      manualClosed = false;
+      lastOpenedKey = null;
+      const view = document.getElementById("ko-page-view");
+      if (view) view.remove();
+      return;
+    }
+
+    const modal = findModalContainer(closeBtn);
+    const key = detectKey(modal ? modal.innerText : "");
+    if (!key || manualClosed) return;
+
+    const existing = document.getElementById("ko-page-view");
+    if (existing && existing.dataset.cropKey === key && lastOpenedKey === key) return;
+
+    lastOpenedKey = key;
+    openFullPage(key, modal);
+  }
+
+  setInterval(syncPageView, 300);
+  window.addEventListener("load", syncPageView);
 })();
