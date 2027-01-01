@@ -2,8 +2,8 @@
   const CSS = `
     #ko-page-view{position:fixed;inset:0;z-index:999999;background:#f8fafc;overflow-y:auto;padding:14px;color:#0f172a;font-family:system-ui,sans-serif}
     #ko-topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#1e3a8a;color:#fff;padding:10px 14px;border-radius:10px;margin-bottom:14px;position:sticky;top:0;z-index:5}
-    #ko-back-btn{background:#fff;color:#1e3a8a;border:0;border-radius:8px;padding:7px 12px;font-weight:700;font-size:13px;cursor:pointer}
-    #ko-page-title{font-size:16px;font-weight:700;margin:0}
+    #ko-back-btn{background:#fff;color:#1e3a8a;border:0;border-radius:8px;padding:7px 12px;font-weight:700;font-size:13px;cursor:pointer;flex-shrink:0}
+    #ko-page-title{font-size:15px;font-weight:700;margin:0;text-align:right}
     .ko-sheet{background:#fff;border:2px solid #1e3a8a;border-radius:10px;padding:14px;margin-bottom:14px;box-shadow:0 4px 12px rgba(0,0,0,.06)}
     .ko-hdr{text-align:center;border-bottom:2px solid #1e3a8a;padding-bottom:8px;margin-bottom:10px}
     .ko-hdr h2{margin:0;font-size:19px;color:#1e3a8a}
@@ -15,7 +15,7 @@
     .ko-tbl th{background:#1e3a8a;color:#fff;padding:7px 8px;border:1px solid #cbd5e1;text-align:left}
     .ko-tbl td{padding:7px 8px;border:1px solid #cbd5e1;vertical-align:top}
     .ko-tbl tr:nth-child(even) td{background:#f8fafc}
-    #ko-raw-details{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:14px;line-height:1.55;font-size:14px}
+    #ko-raw-details{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:14px;line-height:1.6;font-size:14px}
     #ko-raw-details h3,#ko-raw-details h4{color:#1e3a8a;margin:12px 0 6px}
     #ko-raw-details ul{margin:6px 0 12px 18px}
   `;
@@ -70,7 +70,7 @@
   };
 
   let manualClosed = false;
-  let lastOpenedKey = null;
+  let lastSig = "";
 
   function detectKey(text) {
     if (text.includes("धान (Paddy)") || text.includes("Paddy")) return "rice";
@@ -136,21 +136,40 @@
     const view = document.getElementById("ko-page-view");
     if (view) view.remove();
     manualClosed = true;
-    lastOpenedKey = null;
+    lastSig = "";
   }
 
-  function openFullPage(key, modal) {
+  function syncPageView() {
+    const closeBtn = findCloseButton();
+    if (!closeBtn) {
+      manualClosed = false;
+      lastSig = "";
+      const view = document.getElementById("ko-page-view");
+      if (view) view.remove();
+      return;
+    }
+
+    const modal = findModalContainer(closeBtn);
+    const modalText = modal ? (modal.innerText || "") : "";
+    const key = detectKey(modalText);
+    if (!key || manualClosed) return;
+
+    const detailsHtml = cloneCleanDetails(modal);
+    const sig = key + "::" + detailsHtml.length + "::" + modalText.includes("लोड हो रहा है");
+
     let view = document.getElementById("ko-page-view");
+    if (view && lastSig === sig) return;
+
+    lastSig = sig;
     if (!view) {
       view = document.createElement("div");
       view.id = "ko-page-view";
       document.body.appendChild(view);
     }
-    const data = CROPS[key] || {
-      title: "फ़सल मार्गदर्शिका",
-      sections: []
-    };
-    const detailsHtml = cloneCleanDetails(modal);
+
+    const data = CROPS[key] || { title: "फ़सल मार्गदर्शिका", sections: [] };
+    const prevScroll = view.scrollTop || 0;
+
     view.innerHTML = `
       <div id="ko-topbar">
         <button id="ko-back-btn" type="button">← वापस फ़सलों पर</button>
@@ -159,31 +178,10 @@
       ${data.sections.length ? buildSheetHTML(data) : ""}
       <div id="ko-raw-details">${detailsHtml}</div>
     `;
-    view.dataset.cropKey = key;
     document.getElementById("ko-back-btn").onclick = closeFullPage;
+    if (prevScroll > 0) view.scrollTop = prevScroll;
   }
 
-  function syncPageView() {
-    const closeBtn = findCloseButton();
-    if (!closeBtn) {
-      manualClosed = false;
-      lastOpenedKey = null;
-      const view = document.getElementById("ko-page-view");
-      if (view) view.remove();
-      return;
-    }
-
-    const modal = findModalContainer(closeBtn);
-    const key = detectKey(modal ? modal.innerText : "");
-    if (!key || manualClosed) return;
-
-    const existing = document.getElementById("ko-page-view");
-    if (existing && existing.dataset.cropKey === key && lastOpenedKey === key) return;
-
-    lastOpenedKey = key;
-    openFullPage(key, modal);
-  }
-
-  setInterval(syncPageView, 300);
+  setInterval(syncPageView, 350);
   window.addEventListener("load", syncPageView);
 })();
