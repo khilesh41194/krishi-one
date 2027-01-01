@@ -1,0 +1,34 @@
+name: Enable Guide View
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add guide-view.js to index.html
+        run: |
+          node -e '
+            const fs = require("fs");
+            const file = "index.html";
+            let html = fs.readFileSync(file, "utf8");
+            const tag = "<script src=\"./guide-view.js\"></script>";
+            if (!html.includes("guide-view.js")) {
+              if (html.includes("</body>")) {
+                html = html.replace("</body>", tag + "\n</body>");
+              } else {
+                html += "\n" + tag + "\n";
+              }
+              fs.writeFileSync(file, html, "utf8");
+            }
+          '
+      - name: Commit change
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git diff --cached --quiet || (git commit -m "Add guide-view.js to index.html" && git push)
