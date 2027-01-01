@@ -1,15 +1,15 @@
 (() => {
   const CSS = `
-    .ko-sheet{background:#fff;border:2px solid #1e3a8a;border-radius:10px;padding:14px;margin:12px;color:#0f172a;font-family:system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.08)}
-    .ko-hdr{text-align:center;border-bottom:2px solid #1e3a8a;padding-bottom:8px;margin-bottom:10px}
-    .ko-hdr h2{margin:0;font-size:19px;color:#1e3a8a}
-    .ko-hdr p{margin:4px 0 0;font-size:12.5px;color:#475569}
-    .ko-note{background:#fef9c3;border-left:4px solid #ca8a04;padding:9px 10px;font-size:12.5px;margin-bottom:12px}
-    .ko-sec{font-size:15px;color:#1e3a8a;margin:14px 0 6px}
-    .ko-wrap{overflow-x:auto;margin-bottom:10px}
-    .ko-tbl{width:100%;border-collapse:collapse;min-width:560px;font-size:12.5px}
-    .ko-tbl th{background:#1e3a8a;color:#fff;padding:7px 8px;border:1px solid #cbd5e1;text-align:left}
-    .ko-tbl td{padding:7px 8px;border:1px solid #cbd5e1;vertical-align:top}
+    .ko-sheet{background:#fff;border:2px solid #1e3a8a;border-radius:10px;padding:12px;margin:0 0 14px;color:#0f172a;font-family:system-ui,sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+    .ko-hdr{text-align:center;border-bottom:2px solid #1e3a8a;padding-bottom:6px;margin-bottom:8px}
+    .ko-hdr h2{margin:0;font-size:17px;color:#1e3a8a}
+    .ko-hdr p{margin:3px 0 0;font-size:12px;color:#475569}
+    .ko-note{background:#fef9c3;border-left:4px solid #ca8a04;padding:8px 10px;font-size:12px;margin-bottom:10px}
+    .ko-sec{font-size:14px;color:#1e3a8a;margin:12px 0 6px}
+    .ko-wrap{overflow-x:auto;margin-bottom:8px}
+    .ko-tbl{width:100%;border-collapse:collapse;min-width:520px;font-size:12px}
+    .ko-tbl th{background:#1e3a8a;color:#fff;padding:6px 8px;border:1px solid #cbd5e1;text-align:left}
+    .ko-tbl td{padding:6px 8px;border:1px solid #cbd5e1;vertical-align:top}
     .ko-tbl tr:nth-child(even) td{background:#f8fafc}
   `;
   if (!document.getElementById("ko-guide-style")) {
@@ -62,24 +62,30 @@
     }
   };
 
-  function isCropDetailPage() {
-    const cards = document.querySelectorAll("a, button, [role='button'], .card, .crop-card");
-    let cardMatches = 0;
-    cards.forEach((el) => {
-      const t = (el.innerText || "").trim();
-      if (t.includes("धान (Paddy)") && t.includes("गेहूँ (Wheat)")) cardMatches++;
-    });
-    const bodyText = document.body ? document.body.innerText : "";
-    const hasSearchBar = bodyText.includes("फ़सल या किस्म खोजें");
-    const hasListDetail = bodyText.includes("किस्में • खाद • रोग/कीट");
-    if (cardMatches > 0 || (hasSearchBar && hasListDetail)) return false;
+  function findOpenModal() {
+    const all = Array.from(document.querySelectorAll("div, section, dialog, aside"));
+    for (const el of all) {
+      if (el.classList.contains("ko-sheet") || el.closest(".ko-sheet")) continue;
+      const txt = el.innerText || "";
+      if (!txt.includes("बंद करें")) continue;
+      const rect = el.getBoundingClientRect();
+      const style = getComputedStyle(el);
+      const isPopup =
+        rect.width > 240 &&
+        rect.height > 240 &&
+        rect.height < window.innerHeight * 0.98 &&
+        style.display !== "none" &&
+        style.visibility !== "hidden" &&
+        (style.position === "fixed" || style.position === "absolute" || el.tagName === "DIALOG");
+      if (isPopup) return el;
+    }
+    return null;
+  }
 
-    const headings = Array.from(document.querySelectorAll("h1, h2, h3, [data-testid='crop-title']"));
-    const headText = headings.map((h) => h.innerText || "").join(" ");
-    const combined = headText || bodyText;
-    if (combined.includes("धान (Paddy)")) return "rice";
-    if (combined.includes("गेहूँ (Wheat)") || combined.includes("गेहूँ")) return "wheat";
-    if (combined.includes("चना (Chickpea)") || combined.includes("चना")) return "chickpea";
+  function detectCropKey(text) {
+    if (text.includes("धान (Paddy)") || text.includes("Paddy")) return "rice";
+    if (text.includes("गेहूँ") || text.includes("Wheat")) return "wheat";
+    if (text.includes("चना") || text.includes("Chickpea")) return "chickpea";
     return null;
   }
 
@@ -104,20 +110,27 @@
   }
 
   function syncSheet() {
-    const key = isCropDetailPage();
-    const existing = document.querySelector(".ko-sheet");
-    if (!key) {
-      if (existing) existing.remove();
-      return;
-    }
+    document.querySelectorAll(".ko-sheet").forEach((el) => {
+      const parent = el.parentElement;
+      const modal = findOpenModal();
+      if (!modal || parent !== modal) el.remove();
+    });
+
+    const modal = findOpenModal();
+    if (!modal) return;
+
+    const key = detectCropKey(modal.innerText || "");
+    if (!key) return;
+
+    const existing = modal.querySelector(".ko-sheet");
     if (existing && existing.dataset.cropKey === key) return;
     if (existing) existing.remove();
+
     const sheet = buildSheet(CROPS[key]);
     sheet.dataset.cropKey = key;
-    const host = document.querySelector("main") || document.body;
-    host.prepend(sheet);
+    modal.prepend(sheet);
   }
 
-  setInterval(syncSheet, 700);
+  setInterval(syncSheet, 500);
   window.addEventListener("load", syncSheet);
 })();
