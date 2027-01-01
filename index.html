@@ -9,19 +9,24 @@
     header { background: #1f5c34; color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px; position: sticky; top: 0; z-index: 20; }
     .sub { font-size: 12px; opacity: .92; }
     .hdr-btns { display: flex; gap: 6px; position: relative; }
-    button { padding: 8px 11px; border-radius: 8px; border: none; background: #1f5c34; color: #fff; font-size: 13px; cursor: pointer; }
+    button { padding: 8px 11px; border-radius: 8px; border: none; background: #1f5c34; color: #fff; font-size: 13px; cursor: pointer; white-space: nowrap; }
     button.sec { background: #e5efe7; color: #1f5c34; font-weight: 600; }
+    button.sec.active { background: #1f5c34; color: #fff; }
     .menu-pop { position: absolute; right: 0; top: 42px; background: #fff; color: #162418; border: 1px solid #d5dfd6; border-radius: 10px; box-shadow: 0 6px 18px rgba(0,0,0,.15); min-width: 170px; display: none; z-index: 40; overflow: hidden; }
     .menu-pop.open { display: block; }
     .menu-pop button { width: 100%; text-align: left; background: #fff; color: #162418; border-radius: 0; padding: 11px 14px; font-weight: 500; }
     .menu-pop button:hover { background: #eef5ef; }
-    .controls { padding: 12px 14px; display: flex; gap: 8px; flex-wrap: wrap; }
-    input { flex: 1; min-width: 180px; padding: 10px 12px; border-radius: 10px; border: 1px solid #c7d3c8; font-size: 14px; background: #fff; }
-    .list { padding: 0 14px 20px; display: grid; gap: 10px; }
-    .card { background: #fff; border-radius: 14px; padding: 14px; border: 1px solid #dce5dc; border-left: 4px solid #1f5c34; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+    .controls { padding: 12px 14px 8px; display: grid; gap: 8px; }
+    input { width: 100%; box-sizing: border-box; padding: 11px 13px; border-radius: 10px; border: 1px solid #c7d3c8; font-size: 14px; background: #fff; }
+    .pills { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+    .pills::-webkit-scrollbar { display: none; }
+    .list { padding: 4px 14px 20px; display: grid; gap: 10px; }
+    .card { background: #fff; border-radius: 14px; padding: 14px; border: 1px solid #dce5dc; border-left: 4px solid #1f5c34; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .tags { display: flex; gap: 6px; margin-bottom: 6px; flex-wrap: wrap; }
     .tag { font-size: 11px; background: #dff0e3; color: #1b5e20; padding: 2px 8px; border-radius: 999px; font-weight: 600; }
-    .panel { margin: 0 14px 20px; background: #fff; border-radius: 14px; padding: 16px; border: 1px solid #dce5dc; }
+    .chips { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+    .chip { font-size: 11px; background: #f2f6f2; color: #3d5242; padding: 2px 7px; border-radius: 6px; }
+    .panel { margin: 12px 14px 20px; background: #fff; border-radius: 14px; padding: 16px; border: 1px solid #dce5dc; }
     .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid #d5dfd6; display: grid; grid-template-columns: repeat(3, 1fr); z-index: 30; }
     .nav-btn { background: #fff; color: #465749; border-radius: 0; padding: 12px 6px; font-size: 14px; font-weight: 600; border-bottom: 3px solid transparent; }
     .nav-btn.active { color: #1f5c34; background: #f2f8f3; border-bottom-color: #1f5c34; }
@@ -54,10 +59,12 @@
   <div id="tab-crops">
     <div class="controls">
       <input id="q" type="search" placeholder="फ़सल या किस्म खोजें (धान, गेहूँ, चना, मूँग...)" oninput="render()" />
-      <button class="sec" type="button" onclick="setSeason('')">सभी</button>
-      <button class="sec" type="button" onclick="setSeason('खरीफ़')">खरीफ़</button>
-      <button class="sec" type="button" onclick="setSeason('रबी')">रबी</button>
-      <button class="sec" type="button" onclick="setSeason('ज़ायद')">ज़ायद</button>
+      <div class="pills">
+        <button class="sec active" id="pill-all" type="button" onclick="setSeason('')">सभी</button>
+        <button class="sec" id="pill-kharif" type="button" onclick="setSeason('खरीफ़')">खरीफ़</button>
+        <button class="sec" id="pill-rabi" type="button" onclick="setSeason('रबी')">रबी</button>
+        <button class="sec" id="pill-zaid" type="button" onclick="setSeason('ज़ायद')">ज़ायद</button>
+      </div>
     </div>
     <div id="list" class="list"></div>
   </div>
@@ -93,36 +100,161 @@
 
   <script>
     const FALLBACK = [
-      { id: "rice", name: "धान (Paddy)", category: "अनाज", season: "खरीफ़", desc: "मुख्य खरीफ़ अनाज" },
-      { id: "wheat", name: "गेहूँ (Wheat)", category: "अनाज", season: "रबी", desc: "मुख्य रबी अनाज" },
-      { id: "chickpea", name: "चना (Chickpea)", category: "दलहन", season: "रबी", desc: "रबी दलहन" },
-      { id: "barley", name: "जौ (Barley)", category: "अनाज", season: "रबी", desc: "रबी अनाज" }
+      { id: "rice", name: "धान (Paddy)", category: "अनाज", season: "खरीफ़", desc: "किस्में • खाद • रोग/कीट" },
+      { id: "wheat", name: "गेहूँ (Wheat)", category: "अनाज", season: "रबी", desc: "किस्में • खाद • रोग/कीट" },
+      { id: "chickpea", name: "चना (Chickpea)", category: "दलहन", season: "रबी", desc: "किस्में • खाद • रोग/कीट" },
+      { id: "barley", name: "जौ (Barley)", category: "अनाज", season: "रबी", desc: "किस्में • खाद • रोग/कीट" }
     ];
 
     let crops = FALLBACK.slice();
     let season = "";
     let lang = "hi";
 
+    function normalizeCrop(c, idx = 999) {
+      const id = c.id || c.slug || String(c.file || "").replace(/^crops\/|\.json$/g, "").trim();
+      if (!id) return null;
+      return {
+        id,
+        name: c.name || c.title || id,
+        category: c.category || "",
+        season: c.season || "",
+        desc: c.desc || c.summary || "किस्में • खाद • रोग/कीट",
+        order: Number.isFinite(Number(c.order)) ? Number(c.order) : idx
+      };
+    }
+
     async function init() {
+      render();
       try {
         const r = await fetch(`./crops-index.json?v=${Date.now()}`, { cache: "no-store" });
         if (r.ok) {
           const j = await r.json();
-          const arr = Array.isArray(j) ? j : (j.crops || []);
+          const arr = Array.isArray(j) ? j : (Array.isArray(j?.crops) ? j.crops : []);
           if (arr.length) {
             const map = new Map();
-            [...FALLBACK, ...arr].forEach(c => {
-              const id = c.id || (c.file || "").replace(/^crops\/|\.json$/g, "");
-              if (id) map.set(id, { ...map.get(id), ...c, id });
+            FALLBACK.forEach((c, i) => map.set(c.id, normalizeCrop(c, i + 100)));
+            arr.forEach((c, i) => {
+              const n = normalizeCrop(c, i);
+              if (n) map.set(n.id, { ...map.get(n.id), ...n });
             });
-            crops = Array.from(map.values());
+            crops = Array.from(map.values()).sort((a, b) => a.order - b.order);
+            render();
           }
         }
       } catch {}
-      render();
     }
 
     function switchTab(tab) {
       document.getElementById("tab-crops").style.display = tab === "crops" ? "" : "none";
       document.getElementById("tab-protection").style.display = tab === "protection" ? "" : "none";
-      document.getElement
+      document.getElementById("tab-mandi").style.display = tab === "mandi" ? "" : "none";
+      document.getElementById("nav-crops").classList.toggle("active", tab === "crops");
+      document.getElementById("nav-protection").classList.toggle("active", tab === "protection");
+      document.getElementById("nav-mandi").classList.toggle("active", tab === "mandi");
+    }
+
+    function toggleMenu(e) {
+      e.stopPropagation();
+      document.getElementById("menu-pop").classList.toggle("open");
+    }
+    function closeMenu() {
+      document.getElementById("menu-pop").classList.remove("open");
+    }
+    document.addEventListener("click", closeMenu);
+
+    function setSeason(s) {
+      season = s;
+      document.getElementById("pill-all").classList.toggle("active", s === "");
+      document.getElementById("pill-kharif").classList.toggle("active", s === "खरीफ़");
+      document.getElementById("pill-rabi").classList.toggle("active", s === "रबी");
+      document.getElementById("pill-zaid").classList.toggle("active", s === "ज़ायद");
+      render();
+    }
+
+    function toggleLang() {
+      lang = lang === "hi" ? "en" : "hi";
+      document.getElementById("lang-btn").textContent = lang === "hi" ? "EN" : "हिं";
+      render();
+    }
+
+    function render() {
+      const q = (document.getElementById("q").value || "").trim().toLowerCase();
+      const box = document.getElementById("list");
+      const rows = crops.filter(c => {
+        const okS = !season || (c.season || "").includes(season);
+        const okQ = !q || (c.name || "").toLowerCase().includes(q) || (c.id || "").toLowerCase().includes(q) || (c.desc || "").toLowerCase().includes(q);
+        return okS && okQ;
+      });
+      if (!rows.length) {
+        box.innerHTML = `<div class="panel" style="margin:0;">इस फ़िल्टर में कोई फ़सल नहीं मिली।</div>`;
+        return;
+      }
+      box.innerHTML = rows.map(c => `
+        <div class="card" onclick="openCrop('${c.id}')">
+          <div>
+            <div class="tags">
+              ${c.category ? `<span class="tag">${c.category}</span>` : ""}
+              ${c.season ? `<span class="tag">${c.season}</span>` : ""}
+            </div>
+            <strong style="font-size:17px;">${c.name || c.id}</strong>
+            <div style="font-size:13px;color:#556;margin-top:3px;">${c.desc || ""}</div>
+            <div class="chips">
+              <span class="chip">किस्में</span>
+              <span class="chip">खाद</span>
+              <span class="chip">रोग/कीट</span>
+            </div>
+          </div>
+          <span style="font-size:22px;color:#556;">&rsaquo;</span>
+        </div>
+      `).join("");
+    }
+
+    async function openCrop(id) {
+      const item = crops.find(c => c.id === id) || { id, name: id };
+      document.getElementById("modal-bg").classList.add("open");
+      document.getElementById("m-title").textContent = item.name || id;
+      document.getElementById("m-tags").innerHTML = [item.category, item.season].filter(Boolean).map(t => `<span class="tag">${t}</span>`).join("");
+      const body = document.getElementById("m-body");
+      body.innerHTML = "लोड हो रहा है...";
+      try {
+        const r = await fetch(`./crops/${id}.json?v=${Date.now()}`, { cache: "no-store" });
+        if (!r.ok) throw new Error("not found");
+        const d = await r.json();
+        const blocks = [
+          ["किस्में", d.varieties],
+          ["बीज उपचार", d.seedTreatment],
+          ["खाद / उर्वरक", d.fertilizer],
+          ["रोग", d.diseases],
+          ["कीट", d.pests],
+        ];
+        let html = "";
+        for (const [t, arr] of blocks) {
+          if (Array.isArray(arr) && arr.length) {
+            html += `<h4>${t}</h4><ul>` + arr.map(x => `<li>${typeof x === "string" ? x : (x.name || JSON.stringify(x))}</li>`).join("") + `</ul>`;
+          }
+        }
+        if (Array.isArray(d.sections)) {
+          for (const s of d.sections) {
+            if (Array.isArray(s.items) && s.items.length) {
+              html += `<h4>${s.title || "जानकारी"}</h4><ul>` + s.items.map(x => `<li>${typeof x === "string" ? x : JSON.stringify(x)}</li>`).join("") + `</ul>`;
+            }
+          }
+        }
+        body.innerHTML = html || "<p>इस फ़सल का JSON डेटा खाली है।</p>";
+      } catch {
+        body.innerHTML = "<p>डेटा फ़ाइल अभी नहीं मिली।</p>";
+      }
+    }
+
+    function closeModal() { document.getElementById("modal-bg").classList.remove("open"); }
+    async function resetCache() {
+      if ("caches" in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map(k => caches.delete(k)));
+      }
+      location.reload();
+    }
+    init();
+  </script>
+</body>
+</html>
