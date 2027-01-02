@@ -96,10 +96,12 @@
 
   function rowsFromSection(data) {
     if (!data || data.error) return [];
-    const list =
-      data.steps || data.varieties || data.schedules || data.pests_diseases || data.rows || data.items || [];
-    if (Array.isArray(list) && list.length) {
-      return list.map((row) => {
+
+    const listKeys = ["steps", "varieties", "schedules", "pests_diseases", "rows", "items"];
+    const foundKey = listKeys.find((k) => Array.isArray(data[k]));
+    if (foundKey) {
+      if (!data[foundKey].length) return [];
+      return data[foundKey].map((row) => {
         if (typeof row === "string") return ["जानकारी", row];
         if (row && typeof row === "object") {
           const left = row.title || row.name || row.stage || row.pest || row.disease || "विवरण";
@@ -110,8 +112,9 @@
         return ["विवरण", String(row)];
       });
     }
+
     return Object.entries(data)
-      .filter(([k]) => !["crop", "section", "title"].includes(k))
+      .filter(([k, v]) => !["crop", "section", "title"].includes(k) && v !== "" && v !== null && v !== undefined)
       .map(([k, v]) => [k, typeof v === "string" ? v : JSON.stringify(v)]);
   }
 
