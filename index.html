@@ -209,42 +209,54 @@
       `).join("");
     }
 
-    async function openCrop(id) {
-      const item = crops.find(c => c.id === id) || { id, name: id };
-      document.getElementById("modal-bg").classList.add("open");
-      document.getElementById("m-title").textContent = item.name || id;
-      document.getElementById("m-tags").innerHTML = [item.category, item.season].filter(Boolean).map(t => `<span class="tag">${t}</span>`).join("");
-      const body = document.getElementById("m-body");
-      body.innerHTML = "लोड हो रहा है...";
-      try {
-        const r = await fetch(`./crops/${id}.json?v=${Date.now()}`, { cache: "no-store" });
-        if (!r.ok) throw new Error("not found");
-        const d = await r.json();
-        const blocks = [
-          ["किस्में", d.varieties],
-          ["बीज उपचार", d.seedTreatment],
-          ["खाद / उर्वरक", d.fertilizer],
-          ["रोग", d.diseases],
-          ["कीट", d.pests],
-        ];
-        let html = "";
-        for (const [t, arr] of blocks) {
-          if (Array.isArray(arr) && arr.length) {
-            html += `<h4>${t}</h4><ul>` + arr.map(x => `<li>${typeof x === "string" ? x : (x.name || JSON.stringify(x))}</li>`).join("") + `</ul>`;
-          }
-        }
-        if (Array.isArray(d.sections)) {
-          for (const s of d.sections) {
-            if (Array.isArray(s.items) && s.items.length) {
-              html += `<h4>${s.title || "जानकारी"}</h4><ul>` + s.items.map(x => `<li>${typeof x === "string" ? x : JSON.stringify(x)}</li>`).join("") + `</ul>`;
-            }
-          }
-        }
-        body.innerHTML = html || "<p>इस फ़सल का JSON डेटा खाली है।</p>";
-      } catch {
-        body.innerHTML = "<p>डेटा फ़ाइल अभी नहीं मिली।</p>";
+
+async function openCrop(id) {
+  const item = crops.find(c => c.id === id) || { id, name: id };
+  document.getElementById("modal-bg").classList.add("open");
+  document.getElementById("m-title").textContent = item.name || id;
+  document.getElementById("m-tags").innerHTML = [item.category, item.season].filter(Boolean).map(t => `<span class="tag">${t}</span>`).join("");
+  const body = document.getElementById("m-body");
+  body.innerHTML = "लोड हो रहा है...";
+  try {
+    if (window.KrishiGuideView && typeof window.KrishiGuideView.loadCropModule === "function") {
+      const mod = await window.KrishiGuideView.loadCropModule(id);
+      const sec = mod.sections || {};
+      let html = "";
+      for (const [k, v] of Object.entries(sec)) {
+        if (!v || v.error) continue;
+        html += `<h4>${v.title || k}</h4><pre style="white-space:pre-wrap;font-size:12px;">${JSON.stringify(v, null, 2)}</pre>`;
+      }
+      body.innerHTML = html || "<p>इस फ़सल का JSON डेटा खाली है।</p>";
+      return;
+    }
+    const r = await fetch(`./crops/${id}.json?v=${Date.now()}`, { cache: "no-store" });
+    if (!r.ok) throw new Error("not found");
+    const d = await r.json();
+    const blocks = [
+      ["किस्में", d.varieties],
+      ["बीज उपचार", d.seedTreatment],
+      ["खाद / उर्वरक", d.fertilizer],
+      ["रोग", d.diseases],
+      ["कीट", d.pests],
+    ];
+    let html = "";
+    for (const [t, arr] of blocks) {
+      if (Array.isArray(arr) && arr.length) {
+        html += `<h4>${t}</h4><ul>` + arr.map(x => `<li>${typeof x === "string" ? x : (x.name || JSON.stringify(x))}</li>`).join("") + `</ul>`;
       }
     }
+    if (Array.isArray(d.sections)) {
+      for (const s of d.sections) {
+        if (Array.isArray(s.items) && s.items.length) {
+          html += `<h4>${s.title || "जानकारी"}</h4><ul>` + s.items.map(x => `<li>${typeof x === "string" ? x : JSON.stringify(x)}</li>`).join("") + `</ul>`;
+        }
+      }
+    }
+    body.innerHTML = html || "<p>इस फ़सल का JSON डेटा खाली है।</p>";
+  } catch {
+    body.innerHTML = "<p>डेटा फ़ाइल अभी नहीं मिली।</p>";
+  }
+}
 
     function closeModal() { document.getElementById("modal-bg").classList.remove("open"); }
     async function resetCache() {
