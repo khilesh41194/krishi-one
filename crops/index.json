@@ -1,0 +1,10 @@
+{
+  "crops": [
+    {
+      "id": "rice",
+      "label": "धान (Paddy)",
+      "match": ["धान", "Paddy", "Rice"],
+      "path": "crops/rice/index.json"
+    }
+  ]
+}
